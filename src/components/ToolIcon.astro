@@ -1,0 +1,15 @@
+---
+interface Props {
+  name: string;
+  icon: string;
+}
+
+const { name, icon } = Astro.props;
+---
+
+<button type="button" class="tool" aria-label={name}>
+  <Fragment set:html={icon} />
+  <span class="tool-label" aria-hidden="true">
+    {name}
+  </span>
+</button>

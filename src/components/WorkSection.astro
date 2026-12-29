@@ -1,0 +1,15 @@
+---
+import EntryRow from "./EntryRow.astro";
+import { work } from "../data/site";
+---
+
+<section class="section" aria-labelledby="work-heading">
+  <h2 class="section-label" id="work-heading">
+    where i work
+  </h2>
+  <div class="entries">
+    {work.map((entry) => (
+      <EntryRow entry={entry} linkClass="entry-link" />
+    ))}
+  </div>
+</section>

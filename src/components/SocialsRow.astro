@@ -1,0 +1,15 @@
+---
+import ArrowLink from "./ArrowLink.astro";
+import { socials } from "../data/site";
+---
+
+<div class="row row--socials">
+  <h2 class="row__label">socials</h2>
+  <div class="social-links">
+    {socials.map((link) => (
+      <ArrowLink class="social-link" href={link.href}>
+        {link.label}
+      </ArrowLink>
+    ))}
+  </div>
+</div>

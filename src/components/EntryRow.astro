@@ -1,0 +1,30 @@
+---
+import ArrowLink from "./ArrowLink.astro";
+import type { Entry } from "../data/site";
+
+interface Props {
+  entry: Entry;
+  linkClass: string;
+}
+
+const { entry, linkClass } = Astro.props;
+---
+
+<div class="row">
+  <div class="row__meta">
+    {entry.href ? (
+      <ArrowLink
+        class={linkClass}
+        href={entry.href}
+        preview={entry.preview}
+        previewLabel={entry.previewLabel}
+      >
+        {entry.title}
+      </ArrowLink>
+    ) : (
+      <span class={linkClass}>{entry.title}</span>
+    )}
+    {entry.date && <span class="entry-date">{entry.date}</span>}
+  </div>
+  <p class="row__desc">{entry.description}</p>
+</div>

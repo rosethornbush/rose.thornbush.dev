@@ -1,0 +1,23 @@
+---
+import ArrowLink from "./ArrowLink.astro";
+import { navLinks } from "../data/site";
+---
+
+<nav class="topbar" aria-label="Primary">
+  <a class="brand" href="/" aria-label="Rose Thornbush, home">
+    <svg viewBox="0 0 16 18" aria-hidden="true" focusable="false">
+      <path
+        d="M4 1h3v1h2V1h3v2h2v5h-2v2H9v4h1v-2h2v-1h4v2h-2v2H9v3H7v-4H3v-2H1v-2h4v1h2v-1H4V8H2V3h2z"
+        fill="#3B523D"
+      ></path>
+      <path d="M4 3h2v1H4zM6 4h5v1h1v2h-1V5H9v2H7V5H6z" fill="#FFFFFF"></path>
+    </svg>
+  </a>
+  <div class="topbar-links">
+    {navLinks.map((link) => (
+      <ArrowLink class="topbar-link" href={link.href}>
+        {link.label}
+      </ArrowLink>
+    ))}
+  </div>
+</nav>

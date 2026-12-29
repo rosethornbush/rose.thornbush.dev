@@ -1,0 +1,22 @@
+---
+const bottomIds = [
+  "bg-1",
+  "bg-2",
+  "bg-3",
+  "bg-4",
+  "bg-5",
+  ...Array.from({ length: 22 }, (_, index) => `flower-${index + 1}`),
+  "flower-strays",
+  "bg-18",
+  "bg-19",
+  "bg-20",
+];
+---
+
+<div class="forest-bottom" aria-hidden="true">
+  <svg viewBox="0 304 320 92" class="forest-svg" focusable="false">
+    {bottomIds.map((id) => (
+      <use href={`#${id}`} />
+    ))}
+  </svg>
+</div>

@@ -1,0 +1,15 @@
+---
+import ToolIcon from "./ToolIcon.astro";
+import { intro } from "../data/site";
+import { tools } from "../data/tools";
+---
+
+<p class="intro">
+  {intro.before}
+  <span class="tools" role="group" aria-label="Tools i use">
+    {tools.map((tool) => (
+      <ToolIcon name={tool.name} icon={tool.icon} />
+    ))}
+  </span>
+  {intro.after}
+</p>
