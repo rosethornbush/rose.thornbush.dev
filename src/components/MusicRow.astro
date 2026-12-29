@@ -9,26 +9,29 @@ const wavePath =
   <h2 class="row__label">{music.label}</h2>
   <div class="music-clip">
     <p class="music-text">{music.text}</p>
-    <button class="clip-preview" type="button" aria-label="Play music clip" aria-pressed="false">
-      <svg class="play" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <circle cx="16" cy="16" r="16" fill="#3B523D"></circle>
-        <path class="play-icon" d="M12 9L23 16L12 23Z" fill="#FFFFFF"></path>
-        <g class="pause-icon">
-          <rect x="11" y="9" width="4" height="14" fill="#FFFFFF"></rect>
-          <rect x="17" y="9" width="4" height="14" fill="#FFFFFF"></rect>
-        </g>
-      </svg>
-      <span class="wave" aria-hidden="true">
-        <svg class="wave-svg" viewBox="0 0 115 28" preserveAspectRatio="none" focusable="false">
-          <path d={wavePath} fill="#5E7A60"></path>
+    <span class="music-player">
+      <button class="clip-preview" type="button" aria-label="Play music clip" aria-pressed="false">
+        <svg class="play" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <circle cx="16" cy="16" r="16" fill="#3B523D"></circle>
+          <path class="play-icon" d="M12 9L23 16L12 23Z" fill="#FFFFFF"></path>
+          <g class="pause-icon">
+            <rect x="11" y="9" width="4" height="14" fill="#FFFFFF"></rect>
+            <rect x="17" y="9" width="4" height="14" fill="#FFFFFF"></rect>
+          </g>
         </svg>
-        <span class="wave-progress">
+        <span class="wave" aria-hidden="true">
           <svg class="wave-svg" viewBox="0 0 115 28" preserveAspectRatio="none" focusable="false">
-            <path d={wavePath} fill="#3B523D"></path>
+            <path d={wavePath} fill="#5E7A60"></path>
           </svg>
+          <span class="wave-progress">
+            <svg class="wave-svg" viewBox="0 0 115 28" preserveAspectRatio="none" focusable="false">
+              <path d={wavePath} fill="#3B523D"></path>
+            </svg>
+          </span>
         </span>
-      </span>
-    </button>
+      </button>
+      <span class="music-fx" aria-hidden="true"></span>
+    </span>
     <audio class="music-audio" src={music.audio} preload="metadata"></audio>
   </div>
 </div>
@@ -38,9 +41,78 @@ const wavePath =
   const button = root?.querySelector<HTMLButtonElement>(".clip-preview");
   const audio = root?.querySelector<HTMLAudioElement>(".music-audio");
   const wave = root?.querySelector<HTMLElement>(".wave");
+  const fx = root?.querySelector<HTMLElement>(".music-fx");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  if (button && audio && wave) {
+  if (button && audio && wave && fx) {
     let frame = 0;
+    let fxTimer = 0;
+    const colors = ["#d78160", "#b97d79", "#8aa68b", "#dab981", "#5e7a60"];
+
+    const particleMarkup = (color: string) => {
+      const kind = Math.floor(Math.random() * 4);
+      if (kind === 0) {
+        return `<svg viewBox="0 0 5 5" width="16" height="16" shape-rendering="crispEdges"><path fill="${color}" d="M2 0h1v1H2ZM1 1h3v3H1ZM2 4h1v1H2Z"/><path fill="#3b523d" d="M2 2h1v1H2Z"/></svg>`;
+      }
+      if (kind === 1) {
+        return `<svg viewBox="0 0 3 3" width="13" height="13" shape-rendering="crispEdges"><path fill="${color}" d="M1 0h1v3H1ZM0 1h3v1H0Z"/></svg>`;
+      }
+      if (kind === 2) {
+        return `<svg viewBox="0 0 4 4" width="14" height="14" shape-rendering="crispEdges"><path fill="${color}" d="M1 0h2v1H1ZM0 1h4v2H0ZM1 3h2v1H1Z"/></svg>`;
+      }
+      return `<svg viewBox="0 0 4 5" width="12" height="15" shape-rendering="crispEdges"><path fill="#3b523d" d="M2 0h2v4H2ZM1 4h2v1H1Z"/></svg>`;
+    };
+
+    const spawnParticle = () => {
+      if (reduceMotion.matches || fx.childElementCount >= 24) return;
+      const particle = document.createElement("span");
+      particle.className = "music-particle";
+      const width = button.offsetWidth || 136;
+      const height = button.offsetHeight || 32;
+      particle.style.left = `${8 + Math.random() * Math.max(12, width - 16)}px`;
+      particle.style.top = `${height * (0.25 + Math.random() * 0.5)}px`;
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      particle.innerHTML = particleMarkup(color);
+      fx.append(particle);
+
+      const dx = (Math.random() - 0.5) * 64;
+      const rise = 46 + Math.random() * 44;
+      const rot = (Math.random() - 0.5) * 100;
+      const duration = 1000 + Math.random() * 700;
+      const anim = particle.animate(
+        [
+          {
+            transform: "translate(-50%, -50%) translate(0px, 0px) scale(0.5) rotate(0deg)",
+            opacity: 0,
+          },
+          {
+            offset: 0.14,
+            transform: `translate(-50%, -50%) translate(${dx * 0.15}px, ${-rise * 0.12}px) scale(1) rotate(${rot * 0.15}deg)`,
+            opacity: 1,
+          },
+          {
+            transform: `translate(-50%, -50%) translate(${dx}px, ${-rise}px) scale(0.82) rotate(${rot}deg)`,
+            opacity: 0,
+          },
+        ],
+        { duration, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+      );
+      anim.onfinish = () => particle.remove();
+      anim.oncancel = () => particle.remove();
+    };
+
+    const stopFx = () => {
+      if (!fxTimer) return;
+      window.clearInterval(fxTimer);
+      fxTimer = 0;
+    };
+
+    const startFx = () => {
+      stopFx();
+      if (reduceMotion.matches) return;
+      spawnParticle();
+      fxTimer = window.setInterval(spawnParticle, 120);
+    };
 
     const render = () => {
       const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
@@ -54,21 +126,20 @@ const wavePath =
       button.setAttribute("aria-pressed", String(playing));
       button.setAttribute("aria-label", playing ? "Pause music clip" : "Play music clip");
       cancelAnimationFrame(frame);
-      if (playing) frame = requestAnimationFrame(render);
-      else render();
+      if (playing) {
+        frame = requestAnimationFrame(render);
+        startFx();
+      } else {
+        stopFx();
+        render();
+      }
     };
 
-    button.addEventListener("click", async () => {
+    button.addEventListener("click", () => {
       if (audio.paused) {
-        try {
-          await audio.play();
-          setPlaying(true);
-        } catch {
-          setPlaying(false);
-        }
+        audio.play().catch(() => setPlaying(false));
       } else {
         audio.pause();
-        setPlaying(false);
       }
     });
 
