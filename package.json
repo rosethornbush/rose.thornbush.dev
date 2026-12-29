@@ -1,0 +1,29 @@
+{
+  "name": "rose.thornbush.dev",
+  "type": "module",
+  "version": "0.0.1",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "generate-types": "cf workers types",
+    "lint": "oxlint",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check ."
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^15.0.1",
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "astro": "^7.5.4",
+    "cf": "^1.4.0"
+  },
+  "devDependencies": {
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0"
+  }
+}
