@@ -11,8 +11,7 @@ export const site = {
   name: "Rose Thornbush",
   url: "https://rose.thornbush.dev",
   title: "Rose Thornbush",
-  description:
-    "i’m a full-stack engineer in san francisco with a soft spot for design engineering. i spend a lot of time thinking about the little things your ai tools probably miss.",
+  description: "a full-stack engineer in san francisco with a soft spot for design engineering.",
   ogAlt: "A pixel-art forest clearing with a small green pixel rose above the trees.",
 };
 
