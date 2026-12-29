@@ -1,28 +1,87 @@
 ---
 import { music } from "../data/site";
+
+const wavePath =
+  "M0 12h3v5h-3ZM5 9h3v10h-3ZM10 6h3v16h-3ZM15 10h3v8h-3ZM20 4h3v20h-3ZM25 2h3v25h-3ZM30 8h3v12h-3ZM35 11h3v6h-3ZM40 10h3v9h-3ZM45 7h3v15h-3ZM50 10h3v8h-3ZM55 12h3v4h-3ZM60 9h3v10h-3ZM65 5h3v18h-3ZM70 3h3v23h-3ZM75 7h3v14h-3ZM80 10h3v9h-3ZM85 6h3v16h-3ZM90 11h3v6h-3ZM95 12h3v4h-3ZM100 8h3v13h-3ZM105 10h3v8h-3ZM110 12h3v4h-3Z";
 ---
 
 <div class="row row--music">
   <h2 class="row__label">{music.label}</h2>
   <div class="music-clip">
     <p class="music-text">{music.text}</p>
-    <span class="clip-preview" role="img" aria-label="Music clip preview">
+    <button class="clip-preview" type="button" aria-label="Play music clip" aria-pressed="false">
       <svg class="play" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
         <circle cx="16" cy="16" r="16" fill="#3B523D"></circle>
-        <path d="M12 9L23 16L12 23Z" fill="#FFFFFF"></path>
+        <path class="play-icon" d="M12 9L23 16L12 23Z" fill="#FFFFFF"></path>
+        <g class="pause-icon">
+          <rect x="11" y="9" width="4" height="14" fill="#FFFFFF"></rect>
+          <rect x="17" y="9" width="4" height="14" fill="#FFFFFF"></rect>
+        </g>
       </svg>
-      <svg
-        class="wave"
-        viewBox="0 0 115 28"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path
-          d="M0 12h3v5h-3ZM5 9h3v10h-3ZM10 6h3v16h-3ZM15 10h3v8h-3ZM20 4h3v20h-3ZM25 2h3v25h-3ZM30 8h3v12h-3ZM35 11h3v6h-3ZM40 10h3v9h-3ZM45 7h3v15h-3ZM50 10h3v8h-3ZM55 12h3v4h-3ZM60 9h3v10h-3ZM65 5h3v18h-3ZM70 3h3v23h-3ZM75 7h3v14h-3ZM80 10h3v9h-3ZM85 6h3v16h-3ZM90 11h3v6h-3ZM95 12h3v4h-3ZM100 8h3v13h-3ZM105 10h3v8h-3ZM110 12h3v4h-3Z"
-          fill="#5E7A60"
-        ></path>
-      </svg>
-    </span>
+      <span class="wave" aria-hidden="true">
+        <svg class="wave-svg" viewBox="0 0 115 28" preserveAspectRatio="none" focusable="false">
+          <path d={wavePath} fill="#5E7A60"></path>
+        </svg>
+        <span class="wave-progress">
+          <svg class="wave-svg" viewBox="0 0 115 28" preserveAspectRatio="none" focusable="false">
+            <path d={wavePath} fill="#3B523D"></path>
+          </svg>
+        </span>
+      </span>
+    </button>
+    <audio class="music-audio" src={music.audio} preload="metadata"></audio>
   </div>
 </div>
+
+<script>
+  const root = document.querySelector<HTMLElement>(".row--music");
+  const button = root?.querySelector<HTMLButtonElement>(".clip-preview");
+  const audio = root?.querySelector<HTMLAudioElement>(".music-audio");
+  const wave = root?.querySelector<HTMLElement>(".wave");
+
+  if (button && audio && wave) {
+    let frame = 0;
+
+    const render = () => {
+      const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+      const progress = duration ? Math.min(1, audio.currentTime / duration) : 0;
+      wave.style.setProperty("--progress", `${(progress * 100).toFixed(2)}%`);
+      if (!audio.paused && !audio.ended) frame = requestAnimationFrame(render);
+    };
+
+    const setPlaying = (playing: boolean) => {
+      button.classList.toggle("is-playing", playing);
+      button.setAttribute("aria-pressed", String(playing));
+      button.setAttribute("aria-label", playing ? "Pause music clip" : "Play music clip");
+      cancelAnimationFrame(frame);
+      if (playing) frame = requestAnimationFrame(render);
+      else render();
+    };
+
+    button.addEventListener("click", async () => {
+      if (audio.paused) {
+        try {
+          await audio.play();
+          setPlaying(true);
+        } catch {
+          setPlaying(false);
+        }
+      } else {
+        audio.pause();
+        setPlaying(false);
+      }
+    });
+
+    audio.addEventListener("play", () => setPlaying(true));
+    audio.addEventListener("pause", () => setPlaying(false));
+    audio.addEventListener("ended", () => {
+      audio.currentTime = 0;
+      setPlaying(false);
+    });
+    audio.addEventListener("loadedmetadata", render);
+    audio.addEventListener("seeked", render);
+    audio.addEventListener("timeupdate", () => {
+      if (audio.paused) render();
+    });
+  }
+</script>

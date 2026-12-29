@@ -38,13 +38,14 @@ pnpm exec cf deploy --prebuilt
 - Forest, pixel rose, OG image, and favicon come from the Paper design.
 - Tool marks: Paper brand mark, plus Simple Icons for Photoshop, React, TypeScript, and Next.js.
 - Link preview screenshots live in `public/previews/` (1280×800 JPEG, dark mode). Swap the files there to refresh a preview.
+- `public/music/clip.mp3` is the music row clip. Replace it to update the audio.
 
 ## Behaviour
 
 - Link previews appear beside the pointer on hover and on keyboard focus; touch taps follow the link normally.
 - Tool marks lift on hover/focus/tap and reveal their name. The icon row keeps a fixed width so the paragraph never reflows.
 - Brushing the meadow bends flowers away from the pointer; they step back when the pointer leaves. Disabled under `prefers-reduced-motion`.
-- The music row renders the Paper concept player as a static visual. Add an audio clip and wire the control when a clip is ready.
+- The music row plays `public/music/clip.mp3` through an audio element; the play/pause button toggles playback and the waveform fills with progress.
 
 ## Deploy notes
 

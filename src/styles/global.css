@@ -445,6 +445,29 @@ button {
   flex-shrink: 0;
   align-items: center;
   gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 120ms var(--ease-out);
+}
+
+.clip-preview:active {
+  transform: scale(0.97);
+}
+
+.clip-preview .pause-icon {
+  display: none;
+}
+
+.clip-preview.is-playing .play-icon {
+  display: none;
+}
+
+.clip-preview.is-playing .pause-icon {
+  display: block;
 }
 
 .play {
@@ -454,9 +477,22 @@ button {
 }
 
 .wave {
+  position: relative;
   display: block;
   width: 96px;
   height: 28px;
+}
+
+.wave-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wave-progress {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 calc(100% - var(--progress, 0%)) 0 0);
 }
 
 .row--socials {
@@ -754,5 +790,13 @@ button {
   .tool-label {
     transform: translate(-50%, 0) !important;
     transition: opacity 140ms var(--ease-out);
+  }
+
+  .clip-preview {
+    transition: none;
+  }
+
+  .clip-preview:active {
+    transform: none;
   }
 }
