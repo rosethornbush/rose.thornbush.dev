@@ -68,9 +68,9 @@ button {
 }
 
 :where(a, button):focus-visible {
-  outline: 2px solid var(--forest);
+  outline: 2px solid var(--moss);
   outline-offset: 4px;
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 .scroll-thumb {
@@ -292,7 +292,8 @@ button {
 }
 
 .tool:focus-visible {
-  outline-offset: 3px;
+  border-radius: 999px;
+  outline-offset: 2px;
 }
 
 .tool-label {
