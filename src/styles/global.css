@@ -36,6 +36,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
+  overflow-x: clip;
   overscroll-behavior: none;
 }
 
@@ -80,13 +81,14 @@ button {
   }
 
   ::-webkit-scrollbar-track {
-    background: var(--paper);
+    background: transparent;
   }
 
   ::-webkit-scrollbar-thumb {
-    border: 3px solid var(--paper);
+    border: 3px solid transparent;
     border-radius: 999px;
     background: var(--moss);
+    background-clip: content-box;
   }
 
   ::-webkit-scrollbar-thumb:hover {
@@ -98,13 +100,13 @@ button {
   }
 
   ::-webkit-scrollbar-corner {
-    background: var(--paper);
+    background: transparent;
   }
 }
 
 @supports not selector(::-webkit-scrollbar) {
   html {
-    scrollbar-color: var(--moss) var(--paper);
+    scrollbar-color: var(--moss) transparent;
     scrollbar-width: thin;
   }
 }
@@ -129,13 +131,13 @@ button {
 .page {
   position: relative;
   width: 100%;
-  overflow-x: clip;
   background: var(--paper);
 }
 
 .forest-top,
 .forest-bottom {
   display: block;
+  width: 100vw;
   line-height: 0;
 }
 
