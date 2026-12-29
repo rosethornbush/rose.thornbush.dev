@@ -56,5 +56,36 @@ const ogImage = new URL("/og.png", site.url).toString();
       skip to content
     </a>
     <slot />
+    <div class="scroll-thumb" aria-hidden="true"></div>
+    <script>
+      const thumb = document.querySelector<HTMLElement>(".scroll-thumb");
+
+      if (thumb) {
+        const update = () => {
+          const root = document.documentElement;
+          const viewport = window.innerHeight;
+          const maxScroll = root.scrollHeight - viewport;
+
+          if (maxScroll <= 0) {
+            thumb.style.opacity = "0";
+            return;
+          }
+
+          const track = viewport - 16;
+          const height = Math.max(40, (viewport / root.scrollHeight) * track);
+          const top = 8 + (window.scrollY / maxScroll) * (track - height);
+
+          thumb.style.height = `${height}px`;
+          thumb.style.transform = `translate3d(0, ${top}px, 0)`;
+          thumb.style.opacity = "1";
+        };
+
+        update();
+        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("resize", update);
+        new ResizeObserver(update).observe(document.body);
+        void document.fonts.ready.then(update);
+      }
+    </script>
   </body>
 </html>
