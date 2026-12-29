@@ -1,38 +1,42 @@
 # rose.thornbush.dev
 
-My personal site: what I work on, what I've built, and a clip of my music, all sitting in a pixel-art forest. Built with Astro and deployed as a static Cloudflare Worker.
+Personal site for Rose Thornbush. Astro static build, deployed as a Cloudflare Worker.
 
-Scrolling is smooth; the treeline drifts behind the page, the meadow rises in as you reach the footer with the flowers on their own faster layer, and content rows ease in as they enter the viewport. All motion turns off under `prefers-reduced-motion`.
+## Local setup
 
-Design: [Rose · open clearing](https://app.paper.design/file/01MB0KEZY6W3GV79DKBJZ1EB4H/Pa1/aH1) in Paper.
-
-## Run it locally
-
-Needs Node 22+ and pnpm.
+Needs Node 22.23.4+ and pnpm.
 
 ```sh
 pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:4321`. `pnpm build` writes the static site to `dist/`.
+The site runs at `http://localhost:4321`. `pnpm build` writes the static files to `dist/`.
 
-## Editing
+## Files
 
-- **Copy and links:** `src/data/site.ts` holds the intro, work history, projects, music caption, and socials. Most edits happen here.
-- **Music:** replace `public/music/clip.mp3`. Update the caption in `src/data/site.ts` if needed. Keep the file small and strip any artist or title tags you don't want embedded.
-- **Link previews:** replace the JPEGs in `public/previews/` with 1280×800 dark-mode screenshots.
-- **Tool icons:** `src/data/tools.ts` and `src/assets/tools/`.
-- **Forest artwork:** `src/assets/forest-top.svg`, `src/assets/forest-meadow.svg`, and `src/assets/forest-flowers.svg`.
-- **Styling and layout:** `src/styles/global.css`.
+- `src/data/site.ts` — intro copy, work history, projects, music caption, socials, page metadata.
+- `src/pages/index.astro` — page order.
+- `src/components/` — page sections and interactions.
+- `src/styles/global.css` — layout, colors, type, responsive rules, motion.
+- `src/assets/forest-top.svg`, `forest-meadow.svg`, `forest-flowers.svg` — forest artwork.
+- `src/data/tools.ts` and `src/assets/tools/` — tool icons.
+- `public/music/clip.mp3` — music clip.
+- `public/previews/` — link preview screenshots (1280×800).
+- `public/og.png` — Open Graph image (1200×630).
+- `src/layouts/BaseLayout.astro` — document head, metadata, Open Graph and Twitter tags, scroll thumb.
 
-## Checks
+## Commands
 
-```sh
-pnpm check
-pnpm lint
-pnpm format
-```
+| Command             | What it does                     |
+| ------------------- | -------------------------------- |
+| `pnpm dev`          | Start the local dev server       |
+| `pnpm build`        | Build the static site to `dist/` |
+| `pnpm preview`      | Preview the built site           |
+| `pnpm check`        | Typecheck Astro files            |
+| `pnpm lint`         | Run oxlint                       |
+| `pnpm format`       | Format with oxfmt                |
+| `pnpm format:check` | Check formatting without writing |
 
 ## Deploy
 
@@ -41,4 +45,4 @@ pnpm exec cf build
 pnpm exec cf deploy --prebuilt
 ```
 
-The Worker is named `rose-thornbush-dev` in `cloudflare.config.ts`. Attach `rose.thornbush.dev` as a custom domain in Cloudflare, and redirect `roselyn.thornbush.dev` to it with a 301 rule.
+The Worker is `rose-thornbush-dev` in `cloudflare.config.ts`. Point `rose.thornbush.dev` at it in Cloudflare, and redirect `roselyn.thornbush.dev` to it with a 301 rule.
