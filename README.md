@@ -2,6 +2,8 @@
 
 My personal site: what I work on, what I've built, and a clip of my music, all sitting in a pixel-art forest. Built with Astro and deployed as a static Cloudflare Worker.
 
+Scrolling is smooth; the treeline drifts behind the page, the meadow rises in as you reach the footer, and content rows ease in as they enter the viewport. All motion turns off under `prefers-reduced-motion`.
+
 Design: [Rose · open clearing](https://app.paper.design/file/01MB0KEZY6W3GV79DKBJZ1EB4H/Pa1/aH1) in Paper.
 
 ## Run it locally
