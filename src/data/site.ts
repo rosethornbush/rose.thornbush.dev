@@ -15,11 +15,6 @@ export const site = {
   ogAlt: "A pixel-art forest clearing with a small green pixel rose above the trees.",
 };
 
-export const navLinks = [
-  { label: "résumé", href: "https://files.thornbush.dev/resume.pdf" },
-  { label: "email", href: "mailto:roselynthornbush@gmail.com" },
-];
-
 export const intro = {
   before: "i’m a full-stack engineer in san francisco with a soft spot for design engineering",
   after: ". i spend a lot of time thinking about the little things your ai tools probably miss.",
@@ -44,10 +39,11 @@ export const work: Entry[] = [
 ];
 
 export const workNext = {
-  text: "wanna be the next person i work with?",
+  title: "wanna work with me?",
+  description: "i’m open to full-time roles and freelance work.",
   links: [
+    { label: "résumé", href: "https://files.thornbush.dev/resume.pdf" },
     { label: "email", href: "mailto:roselynthornbush@gmail.com" },
-    { label: "book a call", href: "https://cal.com/rosethornbush" },
   ],
 };
 

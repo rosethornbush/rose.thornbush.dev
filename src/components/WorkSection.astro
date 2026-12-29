@@ -12,14 +12,19 @@ import { work, workNext } from "../data/site";
     {work.map((entry) => (
       <EntryRow entry={entry} linkClass="entry-link" />
     ))}
-    <div class="work-next">
-      <p class="work-next__copy">{workNext.text}</p>
-      <div class="work-next__links">
-        {workNext.links.map((link) => (
-          <ArrowLink class="work-next__link" href={link.href}>
-            {link.label}
-          </ArrowLink>
-        ))}
+    <div class="row work-next">
+      <div class="row__meta">
+        <p class="work-next__title">{workNext.title}</p>
+      </div>
+      <div class="work-next__body">
+        <p class="work-next__copy">{workNext.description}</p>
+        <div class="work-next__links">
+          {workNext.links.map((link) => (
+            <ArrowLink class="work-next__link" href={link.href}>
+              {link.label}
+            </ArrowLink>
+          ))}
+        </div>
       </div>
     </div>
   </div>
