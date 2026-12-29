@@ -24,7 +24,7 @@ The site runs at `http://localhost:4321`. `pnpm build` writes the static files t
 - `public/music/clip.mp3` — music clip.
 - `public/previews/` — link preview screenshots (1280×800).
 - `public/og.png` — Open Graph image (1200×630).
-- `src/layouts/BaseLayout.astro` — document head, metadata, Open Graph and Twitter tags, scroll thumb.
+- `src/layouts/BaseLayout.astro` — document head, metadata, Open Graph and Twitter tags, Discord component embed, scroll thumb.
 
 ## Commands
 
