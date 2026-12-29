@@ -497,7 +497,7 @@ button {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   padding: 6px 14px 6px 12px;
   border: 1px solid var(--forest);
   border-radius: 999px;
@@ -816,7 +816,7 @@ button {
   }
 
   .clip-preview {
-    gap: calc(8 * var(--u));
+    gap: calc(12 * var(--u));
     padding: calc(6 * var(--u)) calc(14 * var(--u)) calc(6 * var(--u)) calc(12 * var(--u));
   }
 
