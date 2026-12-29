@@ -262,6 +262,10 @@ button {
   transition: transform 180ms var(--ease-out);
 }
 
+.tool[href] {
+  cursor: pointer;
+}
+
 .tool svg {
   display: block;
   width: 100%;
@@ -270,16 +274,15 @@ button {
   transition: transform 180ms var(--ease-out);
 }
 
-.tool:has(~ .tool:is(:focus-visible, .is-open)) {
+.tool:has(~ .tool:focus-visible) {
   transform: translateX(-0.13em);
 }
 
-.tool:is(:focus-visible, .is-open) ~ .tool {
+.tool:focus-visible ~ .tool {
   transform: translateX(0.13em);
 }
 
-.tool:focus-visible svg,
-.tool.is-open svg {
+.tool:focus-visible svg {
   transform: translateY(-0.14em) rotate(-4deg) scale(1.32);
 }
 
@@ -315,8 +318,7 @@ button {
     transform 140ms var(--ease-out);
 }
 
-.tool:focus-visible .tool-label,
-.tool.is-open .tool-label {
+.tool:focus-visible .tool-label {
   opacity: 1;
   transform: translate(-50%, 0);
 }

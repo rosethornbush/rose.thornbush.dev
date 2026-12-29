@@ -2,14 +2,24 @@
 interface Props {
   name: string;
   icon: string;
+  href?: string;
 }
 
-const { name, icon } = Astro.props;
+const { name, icon, href } = Astro.props;
 ---
 
-<button type="button" class="tool" aria-label={name}>
-  <Fragment set:html={icon} />
-  <span class="tool-label" aria-hidden="true">
-    {name}
-  </span>
-</button>
+{href ? (
+  <a class="tool" href={href} target="_blank" rel="noopener noreferrer" aria-label={name}>
+    <Fragment set:html={icon} />
+    <span class="tool-label" aria-hidden="true">
+      {name}
+    </span>
+  </a>
+) : (
+  <button type="button" class="tool" aria-label={name}>
+    <Fragment set:html={icon} />
+    <span class="tool-label" aria-hidden="true">
+      {name}
+    </span>
+  </button>
+)}

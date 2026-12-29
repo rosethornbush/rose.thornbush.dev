@@ -4,10 +4,10 @@ import reactIcon from "../assets/tools/react.svg?raw";
 import typescriptIcon from "../assets/tools/typescript.svg?raw";
 import xIcon from "../assets/tools/x.svg?raw";
 
-export const tools = [
+export const tools: { name: string; icon: string; href?: string }[] = [
   { name: "Paper", icon: paperIcon },
   { name: "Photoshop", icon: photoshopIcon },
   { name: "React", icon: reactIcon },
   { name: "TypeScript", icon: typescriptIcon },
-  { name: "X", icon: xIcon },
+  { name: "X", icon: xIcon, href: "https://twitter.com/roseratops" },
 ];
