@@ -37,7 +37,7 @@ pnpm exec cf deploy --prebuilt
 
 - Forest, pixel rose, OG image, and favicon come from the Paper design.
 - Tool marks: Paper brand mark, plus Simple Icons for Photoshop, React, TypeScript, and Next.js.
-- Link preview screenshots live in `public/previews/` (800×500 JPEG). Swap the files there to refresh a preview.
+- Link preview screenshots live in `public/previews/` (1280×800 JPEG, dark mode). Swap the files there to refresh a preview.
 
 ## Behaviour
 
