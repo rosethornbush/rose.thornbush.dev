@@ -18,6 +18,7 @@ import topSvg from "../assets/forest-top.svg?raw";
       el,
       x: Number(el.dataset.x ?? 0),
       y: Number(el.dataset.y ?? 0),
+      bent: false,
     }));
 
     let frame = 0;
@@ -26,6 +27,9 @@ import topSvg from "../assets/forest-top.svg?raw";
     let pointerActive = false;
 
     const clear = (flower: (typeof flowersData)[number]) => {
+      if (!flower.bent) return;
+      flower.bent = false;
+      flower.el.style.removeProperty("transition");
       flower.el.style.removeProperty("transform");
     };
 
@@ -58,10 +62,12 @@ import topSvg from "../assets/forest-top.svg?raw";
         const falloff = 1 - distance / RADIUS;
         const nx = dx / (distance || 1);
         const ny = dy / (distance || 1);
-        const fx = Math.round(nx * falloff * 3) / 2;
-        const fy = Math.round(ny * falloff * 2) / 2;
-        const fr = Math.round((nx * falloff * 6) / 2) * 2;
+        const fx = (nx * falloff * 1.5).toFixed(2);
+        const fy = (ny * falloff).toFixed(2);
+        const fr = (nx * falloff * 6).toFixed(2);
 
+        flower.bent = true;
+        flower.el.style.transition = "none";
         flower.el.style.transform = `translate(${fx}px, ${fy}px) rotate(${fr}deg)`;
       }
     };
