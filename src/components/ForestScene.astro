@@ -29,7 +29,6 @@ import topSvg from "../assets/forest-top.svg?raw";
     const clear = (flower: (typeof flowersData)[number]) => {
       if (!flower.bent) return;
       flower.bent = false;
-      flower.el.style.removeProperty("transition");
       flower.el.style.removeProperty("transform");
     };
 
@@ -67,7 +66,6 @@ import topSvg from "../assets/forest-top.svg?raw";
         const fr = (nx * falloff * 6).toFixed(2);
 
         flower.bent = true;
-        flower.el.style.transition = "none";
         flower.el.style.transform = `translate(${fx}px, ${fy}px) rotate(${fr}deg)`;
       }
     };
