@@ -1,16 +1,14 @@
 {
   "name": "rose.thornbush.dev",
-  "type": "module",
   "version": "0.0.1",
-  "engines": {
-    "node": ">=22.23.4"
-  },
+  "type": "module",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "generate-types": "cf workers types",
+    "check": "astro check",
     "lint": "oxlint",
     "format": "oxfmt .",
     "format:check": "oxfmt --check ."
@@ -23,7 +21,12 @@
     "cf": "^1.4.0"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "oxfmt": "^0.85.0",
-    "oxlint": "^1.100.0"
+    "oxlint": "^1.100.0",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22.23.4"
   }
 }
