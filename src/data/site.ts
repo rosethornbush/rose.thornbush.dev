@@ -30,7 +30,7 @@ export const work: Entry[] = [
   {
     title: "fragment studios",
     href: "https://www.fragmentstudios.xyz/",
-    date: "jun 2026 – present",
+    date: "june 2026 – present",
     description:
       "i work directly with community teams to build discord bots around how they moderate their servers and run events.",
     preview: "/previews/fragment.jpg",
