@@ -72,7 +72,7 @@ export const projects: Entry[] = [
 
 export const music = {
   label: "music",
-  text: "i mix r&b with hyperpop.",
+  text: "sometimes i sing a little.",
   audio: "/music/clip.mp3",
 };
 
