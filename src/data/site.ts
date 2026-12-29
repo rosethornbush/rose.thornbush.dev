@@ -43,6 +43,14 @@ export const work: Entry[] = [
   },
 ];
 
+export const workNext = {
+  text: "wanna be the next person i work with?",
+  links: [
+    { label: "email", href: "mailto:roselynthornbush@gmail.com" },
+    { label: "book a call", href: "https://cal.com/rosethornbush" },
+  ],
+};
+
 export const projects: Entry[] = [
   {
     title: "embedly",

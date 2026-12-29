@@ -1,6 +1,7 @@
 ---
+import ArrowLink from "./ArrowLink.astro";
 import EntryRow from "./EntryRow.astro";
-import { work } from "../data/site";
+import { work, workNext } from "../data/site";
 ---
 
 <section class="section" aria-labelledby="work-heading">
@@ -11,5 +12,15 @@ import { work } from "../data/site";
     {work.map((entry) => (
       <EntryRow entry={entry} linkClass="entry-link" />
     ))}
+    <div class="work-next">
+      <p class="work-next__copy">{workNext.text}</p>
+      <div class="work-next__links">
+        {workNext.links.map((link) => (
+          <ArrowLink class="work-next__link" href={link.href}>
+            {link.label}
+          </ArrowLink>
+        ))}
+      </div>
+    </div>
   </div>
 </section>
