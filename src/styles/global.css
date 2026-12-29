@@ -81,17 +81,11 @@ button {
   z-index: 90;
   width: 4px;
   border-radius: 999px;
-  background: var(--moss);
+  background: color-mix(in srgb, var(--moss) calc(100% - var(--art-mix, 0%)), var(--mist));
   opacity: 0;
   pointer-events: none;
-  transition:
-    opacity 160ms var(--ease-out),
-    background-color 160ms var(--ease-out);
+  transition: opacity 160ms var(--ease-out);
   will-change: transform;
-}
-
-.scroll-thumb.is-light {
-  background: var(--mist);
 }
 
 @media (hover: hover) and (pointer: fine) {

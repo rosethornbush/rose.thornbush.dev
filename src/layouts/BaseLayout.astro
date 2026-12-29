@@ -74,18 +74,20 @@ const ogImage = new URL("/og.png", site.url).toString();
           const track = viewport - 16;
           const height = Math.min(96, Math.max(40, (viewport / root.scrollHeight) * track));
           const top = 8 + (window.scrollY / maxScroll) * (track - height);
-          const center = top + height / 2;
-          const overArt = Array.from(document.querySelectorAll(".forest-top, .forest-bottom")).some(
-            (el) => {
-              const rect = el.getBoundingClientRect();
-              return center >= rect.top && center <= rect.bottom;
-            },
-          );
+          let overlap = 0;
+
+          for (const el of document.querySelectorAll(".forest-top, .forest-bottom")) {
+            const rect = el.getBoundingClientRect();
+            overlap += Math.max(0, Math.min(top + height, rect.bottom) - Math.max(top, rect.top));
+          }
 
           thumb.style.height = `${height}px`;
           thumb.style.transform = `translate3d(0, ${top}px, 0)`;
           thumb.style.opacity = "1";
-          thumb.classList.toggle("is-light", overArt);
+          thumb.style.setProperty(
+            "--art-mix",
+            `${(Math.min(1, overlap / height) * 100).toFixed(1)}%`,
+          );
         };
 
         update();
