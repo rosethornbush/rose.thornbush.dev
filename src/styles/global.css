@@ -84,8 +84,13 @@ button {
   background: color-mix(in srgb, var(--moss) calc(100% - var(--art-mix, 0%)), var(--mist));
   opacity: 0;
   pointer-events: none;
-  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 960ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
+}
+
+.scroll-thumb.is-visible {
+  opacity: 1;
+  transition-duration: 320ms;
 }
 
 @media (hover: hover) and (pointer: fine) {

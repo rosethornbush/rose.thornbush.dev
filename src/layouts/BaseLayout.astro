@@ -67,7 +67,7 @@ const ogImage = new URL("/og.png", site.url).toString();
           const maxScroll = root.scrollHeight - viewport;
 
           if (maxScroll <= 0) {
-            thumb.style.opacity = "0";
+            thumb.classList.remove("is-visible");
             return;
           }
 
@@ -92,10 +92,10 @@ const ogImage = new URL("/og.png", site.url).toString();
         let hideTimer = 0;
 
         const show = () => {
-          thumb.style.opacity = "1";
+          thumb.classList.add("is-visible");
           window.clearTimeout(hideTimer);
           hideTimer = window.setTimeout(() => {
-            thumb.style.opacity = "0";
+            thumb.classList.remove("is-visible");
           }, 900);
         };
 
