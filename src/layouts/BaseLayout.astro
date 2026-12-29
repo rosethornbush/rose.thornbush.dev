@@ -83,15 +83,29 @@ const ogImage = new URL("/og.png", site.url).toString();
 
           thumb.style.height = `${height}px`;
           thumb.style.transform = `translate3d(0, ${top}px, 0)`;
-          thumb.style.opacity = "1";
           thumb.style.setProperty(
             "--art-mix",
             `${(Math.min(1, overlap / height) * 100).toFixed(1)}%`,
           );
         };
 
+        let hideTimer = 0;
+
+        const show = () => {
+          thumb.style.opacity = "1";
+          window.clearTimeout(hideTimer);
+          hideTimer = window.setTimeout(() => {
+            thumb.style.opacity = "0";
+          }, 900);
+        };
+
+        const onScroll = () => {
+          update();
+          show();
+        };
+
         update();
-        window.addEventListener("scroll", update, { passive: true });
+        window.addEventListener("scroll", onScroll, { passive: true });
         window.addEventListener("resize", update);
         new ResizeObserver(update).observe(document.body);
         void document.fonts.ready.then(update);
