@@ -79,14 +79,19 @@ button {
   top: 0;
   right: 4px;
   z-index: 90;
-  width: 6px;
+  width: 4px;
   border-radius: 999px;
   background: var(--moss);
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.4);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 160ms var(--ease-out);
+  transition:
+    opacity 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
   will-change: transform;
+}
+
+.scroll-thumb.is-light {
+  background: var(--mist);
 }
 
 @media (hover: hover) and (pointer: fine) {
