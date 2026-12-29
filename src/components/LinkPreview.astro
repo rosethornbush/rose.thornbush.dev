@@ -1,0 +1,106 @@
+<div class="link-preview" aria-hidden="true">
+  <img alt="" decoding="async" width="238" height="149" />
+  <span class="link-preview__label"></span>
+</div>
+
+<script>
+  const card = document.querySelector<HTMLElement>(".link-preview");
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("a[data-preview]"));
+  const image = card?.querySelector("img");
+  const label = card?.querySelector(".link-preview__label");
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+  if (card && image && label && links.length) {
+    let active: HTMLAnchorElement | null = null;
+    let frame = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+
+    const place = (x: number, y: number) => {
+      const margin = 12;
+      const gap = 18;
+      const width = card.offsetWidth || 248;
+      const height = card.offsetHeight || 190;
+      let left = x + gap;
+      let top = y + gap;
+
+      if (left + width + margin > window.innerWidth) left = x - width - gap;
+      if (top + height + margin > window.innerHeight) top = y - height - gap;
+
+      left = Math.min(Math.max(left, margin), Math.max(margin, window.innerWidth - width - margin));
+      top = Math.min(Math.max(top, margin), Math.max(margin, window.innerHeight - height - margin));
+      card.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
+    };
+
+    const show = (link: HTMLAnchorElement, x: number, y: number) => {
+      active = link;
+      const src = link.dataset.preview;
+      if (src && image.getAttribute("src") !== src) image.src = src;
+      label.textContent = link.dataset.previewLabel ?? "";
+      card.classList.add("is-visible");
+      place(x, y);
+    };
+
+    const hide = () => {
+      active = null;
+      card.classList.remove("is-visible");
+    };
+
+    const showFocused = (link: HTMLAnchorElement) => {
+      const rect = link.getBoundingClientRect();
+      show(link, rect.right, rect.top);
+    };
+
+    for (const link of links) {
+      link.addEventListener("pointerenter", (event) => {
+        if (canHover.matches && event.pointerType !== "touch") {
+          show(link, event.clientX, event.clientY);
+        }
+      });
+      link.addEventListener("pointerleave", hide);
+      link.addEventListener("focus", () => {
+        if (link.matches(":focus-visible")) showFocused(link);
+      });
+      link.addEventListener("blur", hide);
+    }
+
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        if (!active || event.pointerType === "touch" || active.matches(":focus-visible")) return;
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          if (active) place(pointerX, pointerY);
+        });
+      },
+      { passive: true },
+    );
+
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!active) return;
+        if (active.matches(":focus-visible")) showFocused(active);
+        else hide();
+      },
+      { passive: true },
+    );
+
+    window.addEventListener("blur", hide);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") hide();
+    });
+
+    window.setTimeout(() => {
+      for (const link of links) {
+        const src = link.dataset.preview;
+        if (!src) continue;
+        const preload = new Image();
+        preload.src = src;
+      }
+    }, 800);
+  }
+</script>

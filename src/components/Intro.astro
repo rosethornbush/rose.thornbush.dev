@@ -13,3 +13,24 @@ import { tools } from "../data/tools";
   </span>
   {intro.after}
 </p>
+
+<script>
+  const tools = Array.from(document.querySelectorAll<HTMLButtonElement>(".tool"));
+
+  if (tools.length) {
+    document.addEventListener("click", (event) => {
+      const target =
+        event.target instanceof Element ? event.target.closest<HTMLButtonElement>(".tool") : null;
+      const open = target ? !target.classList.contains("is-open") : false;
+
+      for (const tool of tools) {
+        tool.classList.toggle("is-open", tool === target && open);
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      for (const tool of tools) tool.classList.remove("is-open");
+    });
+  }
+</script>

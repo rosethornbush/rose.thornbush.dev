@@ -2,6 +2,8 @@
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource-variable/dm-sans/index.css";
 import "../styles/global.css";
+import instrumentSerifUrl from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url";
+import dmSansUrl from "@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url";
 import { site } from "../data/site";
 
 interface Props {
@@ -18,11 +20,20 @@ const ogImage = new URL("/og.png", site.url).toString();
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#ffffff" />
+    <link
+      rel="preload"
+      href={instrumentSerifUrl}
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link rel="preload" href={dmSansUrl} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
@@ -45,8 +56,5 @@ const ogImage = new URL("/og.png", site.url).toString();
       skip to content
     </a>
     <slot />
-    <script>
-      import "../scripts/portfolio";
-    </script>
   </body>
 </html>

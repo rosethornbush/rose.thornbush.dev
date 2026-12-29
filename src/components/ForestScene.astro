@@ -14,3 +14,90 @@ const topIds = ["bg-1", "bg-2", "bg-3", "bg-4", "bg-5", "bg-6", "bg-7", "bg-8", 
     ))}
   </svg>
 </div>
+
+<script>
+  const forest = document.querySelector<HTMLElement>(".forest--full");
+  const svg = forest?.querySelector<SVGSVGElement>("svg");
+  const flowers = Array.from(forest?.querySelectorAll<SVGGElement>(".flower") ?? []);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (forest && svg && flowers.length && !reducedMotion.matches) {
+    const RADIUS = 30;
+    const flowersData = flowers.map((el) => ({
+      el,
+      x: Number(el.dataset.x ?? 0),
+      y: Number(el.dataset.y ?? 0),
+    }));
+
+    let frame = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    let pointerActive = false;
+
+    const clear = (flower: (typeof flowersData)[number]) => {
+      flower.el.style.removeProperty("--fx");
+      flower.el.style.removeProperty("--fy");
+      flower.el.style.removeProperty("--fr");
+    };
+
+    const update = () => {
+      frame = 0;
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const x = ((pointerX - rect.left) / rect.width) * 320;
+      const y = ((pointerY - rect.top) / rect.height) * 396;
+      const brushing = pointerActive && y > 292 && x > -RADIUS && x < 320 + RADIUS;
+
+      forest.classList.toggle("is-brushing", brushing);
+
+      for (const flower of flowersData) {
+        if (!brushing) {
+          clear(flower);
+          continue;
+        }
+
+        const dx = flower.x - x;
+        const dy = flower.y - y;
+        const distance = Math.hypot(dx, dy);
+
+        if (distance >= RADIUS) {
+          clear(flower);
+          continue;
+        }
+
+        const falloff = 1 - distance / RADIUS;
+        const nx = dx / (distance || 1);
+        const ny = dy / (distance || 1);
+
+        flower.el.style.setProperty("--fx", `${Math.round(nx * falloff * 3) / 2}px`);
+        flower.el.style.setProperty("--fy", `${Math.round(ny * falloff * 2) / 2}px`);
+        flower.el.style.setProperty("--fr", `${Math.round((nx * falloff * 6) / 2) * 2}deg`);
+      }
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    const release = () => {
+      pointerActive = false;
+      schedule();
+    };
+
+    window.addEventListener(
+      "pointermove",
+      (event) => {
+        if (event.pointerType === "touch") return;
+        pointerX = event.clientX;
+        pointerY = event.clientY;
+        pointerActive = true;
+        schedule();
+      },
+      { passive: true },
+    );
+
+    document.documentElement.addEventListener("pointerleave", release);
+    window.addEventListener("blur", release);
+  }
+</script>
