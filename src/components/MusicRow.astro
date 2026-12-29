@@ -16,11 +16,11 @@ const barStyle = (height: number) => `transform:scaleY(${(height / 28).toFixed(4
     <p class="music-text">{music.text}</p>
     <button class="clip-preview" type="button" aria-label="Play music clip" aria-pressed="false">
       <svg class="play" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <circle cx="16" cy="16" r="16" fill="#3B523D"></circle>
-        <path class="play-icon" d="M12 9L23 16L12 23Z" fill="#FFFFFF"></path>
+        <circle cx="16" cy="16" r="16" fill="#FFFFFF"></circle>
+        <path class="play-icon" d="M12 9L23 16L12 23Z" fill="#3B523D"></path>
         <g class="pause-icon">
-          <rect x="11" y="9" width="4" height="14" fill="#FFFFFF"></rect>
-          <rect x="17" y="9" width="4" height="14" fill="#FFFFFF"></rect>
+          <rect x="11" y="9" width="4" height="14" fill="#3B523D"></rect>
+          <rect x="17" y="9" width="4" height="14" fill="#3B523D"></rect>
         </g>
       </svg>
       <span class="wave" aria-hidden="true">
@@ -32,7 +32,8 @@ const barStyle = (height: number) => `transform:scaleY(${(height / 28).toFixed(4
               y="0"
               width="3"
               height="28"
-              fill="#5E7A60"
+              fill="#FFFFFF"
+              fill-opacity="0.6"
               data-height={bar.height}
               style={barStyle(bar.height)}
             />
@@ -47,7 +48,7 @@ const barStyle = (height: number) => `transform:scaleY(${(height / 28).toFixed(4
                 y="0"
                 width="3"
                 height="28"
-                fill="#3B523D"
+                fill="#FFFFFF"
                 data-height={bar.height}
                 style={barStyle(bar.height)}
               />

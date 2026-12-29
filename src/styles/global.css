@@ -497,14 +497,29 @@ button {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 8px;
-  padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: inherit;
+  gap: 10px;
+  padding: 4px 14px 4px 4px;
+  border: 1px solid var(--forest);
+  border-radius: 999px;
+  background: var(--forest);
+  color: var(--paper);
   cursor: pointer;
-  transition: transform 120ms var(--ease-out);
+  transition:
+    transform 120ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .clip-preview:hover {
+    border-color: var(--ink);
+    background: color-mix(in srgb, var(--forest) 86%, var(--ink));
+  }
+}
+
+.clip-preview.is-playing {
+  border-color: var(--sage);
+  background: color-mix(in srgb, var(--forest) 90%, var(--ink));
 }
 
 .clip-preview:active {
@@ -801,7 +816,8 @@ button {
   }
 
   .clip-preview {
-    gap: calc(8 * var(--u));
+    gap: calc(10 * var(--u));
+    padding: calc(4 * var(--u)) calc(14 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u));
   }
 
   .play {
@@ -947,10 +963,6 @@ button {
   .tool-label {
     transform: translate(-50%, 0) !important;
     transition: opacity 140ms var(--ease-out);
-  }
-
-  .clip-preview {
-    transition: none;
   }
 
   .clip-preview:active {
