@@ -3,12 +3,11 @@ import { music } from "../data/site";
 
 const wavePath =
   "M0 12h3v5h-3ZM5 9h3v10h-3ZM10 6h3v16h-3ZM15 10h3v8h-3ZM20 4h3v20h-3ZM25 2h3v25h-3ZM30 8h3v12h-3ZM35 11h3v6h-3ZM40 10h3v9h-3ZM45 7h3v15h-3ZM50 10h3v8h-3ZM55 12h3v4h-3ZM60 9h3v10h-3ZM65 5h3v18h-3ZM70 3h3v23h-3ZM75 7h3v14h-3ZM80 10h3v9h-3ZM85 6h3v16h-3ZM90 11h3v6h-3ZM95 12h3v4h-3ZM100 8h3v13h-3ZM105 10h3v8h-3ZM110 12h3v4h-3Z";
-const bars = [...wavePath.matchAll(/M(\d+) (\d+)h3v(\d+)h-3Z/g)].map(([, x, y, height], index) => ({
+const bars = [...wavePath.matchAll(/M(\d+) (\d+)h3v(\d+)h-3Z/g)].map(([, x, , height]) => ({
   x: Number(x),
-  y: Number(y),
   height: Number(height),
-  index,
 }));
+const barStyle = (height: number) => `transform:scaleY(${(height / 28).toFixed(4)})`;
 ---
 
 <div class="row row--music">
@@ -30,11 +29,12 @@ const bars = [...wavePath.matchAll(/M(\d+) (\d+)h3v(\d+)h-3Z/g)].map(([, x, y, h
             <rect
               class="wave-bar"
               x={bar.x}
-              y={bar.y}
+              y="0"
               width="3"
-              height={bar.height}
+              height="28"
               fill="#5E7A60"
-              style={`--i:${bar.index}`}
+              data-height={bar.height}
+              style={barStyle(bar.height)}
             />
           ))}
         </svg>
@@ -44,11 +44,12 @@ const bars = [...wavePath.matchAll(/M(\d+) (\d+)h3v(\d+)h-3Z/g)].map(([, x, y, h
               <rect
                 class="wave-bar"
                 x={bar.x}
-                y={bar.y}
+                y="0"
                 width="3"
-                height={bar.height}
+                height="28"
                 fill="#3B523D"
-                style={`--i:${bar.index}`}
+                data-height={bar.height}
+                style={barStyle(bar.height)}
               />
             ))}
           </svg>
@@ -64,14 +65,86 @@ const bars = [...wavePath.matchAll(/M(\d+) (\d+)h3v(\d+)h-3Z/g)].map(([, x, y, h
   const button = root?.querySelector<HTMLButtonElement>(".clip-preview");
   const audio = root?.querySelector<HTMLAudioElement>(".music-audio");
   const wave = root?.querySelector<HTMLElement>(".wave");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  if (button && audio && wave) {
+  if (root && button && audio && wave) {
     let frame = 0;
+    let audioContext: AudioContext | null = null;
+    let analyser: AnalyserNode | null = null;
+    let frequencyData: Uint8Array<ArrayBuffer> | null = null;
+    let bandRanges: Array<[number, number]> = [];
+
+    const barLayers = Array.from(root.querySelectorAll<SVGSVGElement>(".wave-svg")).map((svg) =>
+      Array.from(svg.querySelectorAll<SVGRectElement>(".wave-bar")),
+    );
+    const barCount = barLayers[0]?.length ?? 0;
+    const restScales = (barLayers[0] ?? []).map((rect) => Number(rect.dataset.height ?? 28) / 28);
+    const levels = [...restScales];
+
+    const ensureAnalyser = () => {
+      if (audioContext) {
+        void audioContext.resume();
+        return;
+      }
+      if (!window.AudioContext) return;
+      audioContext = new AudioContext();
+      analyser = audioContext.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.minDecibels = -85;
+      analyser.maxDecibels = -10;
+      analyser.smoothingTimeConstant = 0.78;
+      frequencyData = new Uint8Array(analyser.frequencyBinCount);
+      const source = audioContext.createMediaElementSource(audio);
+      source.connect(analyser);
+      analyser.connect(audioContext.destination);
+
+      const bins = analyser.frequencyBinCount;
+      const nyquist = audioContext.sampleRate / 2;
+      const fMin = 220;
+      const fMax = Math.min(8000, nyquist);
+      bandRanges = Array.from({ length: barCount }, (_, index) => {
+        const f0 = fMin * (fMax / fMin) ** (index / barCount);
+        const f1 = fMin * (fMax / fMin) ** ((index + 1) / barCount);
+        const b0 = Math.max(1, Math.min(bins - 1, Math.floor((f0 / nyquist) * bins)));
+        const b1 = Math.max(b0 + 1, Math.min(bins, Math.ceil((f1 / nyquist) * bins)));
+        return [b0, b1];
+      });
+      void audioContext.resume();
+    };
+
+    const setBars = (scales: number[]) => {
+      for (const layer of barLayers) {
+        for (let i = 0; i < layer.length; i++) {
+          layer[i].style.transform = `scaleY(${scales[i].toFixed(3)})`;
+        }
+      }
+    };
+
+    const updateBars = () => {
+      if (!analyser || !frequencyData || !bandRanges.length) return;
+      analyser.getByteFrequencyData(frequencyData);
+      for (let i = 0; i < barCount; i++) {
+        const [b0, b1] = bandRanges[i];
+        let sum = 0;
+        for (let bin = b0; bin < b1; bin++) sum += frequencyData[bin];
+        const average = sum / (b1 - b0) / 255;
+        const level = Math.max(0, Math.min(1, (average - 0.35) / 0.45));
+        const target = 0.07 + Math.pow(level, 0.9) * 0.93;
+        levels[i] += (target - levels[i]) * 0.35;
+      }
+      setBars(levels);
+    };
+
+    const resetBars = () => {
+      for (let i = 0; i < barCount; i++) levels[i] = restScales[i];
+      setBars(restScales);
+    };
 
     const render = () => {
       const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
       const progress = duration ? Math.min(1, audio.currentTime / duration) : 0;
       wave.style.setProperty("--progress", `${(progress * 100).toFixed(2)}%`);
+      if (!reduceMotion.matches) updateBars();
       if (!audio.paused && !audio.ended) frame = requestAnimationFrame(render);
     };
 
@@ -80,12 +153,17 @@ const bars = [...wavePath.matchAll(/M(\d+) (\d+)h3v(\d+)h-3Z/g)].map(([, x, y, h
       button.setAttribute("aria-pressed", String(playing));
       button.setAttribute("aria-label", playing ? "Pause music clip" : "Play music clip");
       cancelAnimationFrame(frame);
-      if (playing) frame = requestAnimationFrame(render);
-      else render();
+      if (playing) {
+        frame = requestAnimationFrame(render);
+      } else {
+        resetBars();
+        render();
+      }
     };
 
     button.addEventListener("click", () => {
       if (audio.paused) {
+        ensureAnalyser();
         audio.play().catch(() => setPlaying(false));
       } else {
         audio.pause();
