@@ -15,12 +15,11 @@ const barStyle = (height: number) => `transform:scaleY(${(height / 28).toFixed(4
   <div class="music-clip">
     <p class="music-text">{music.text}</p>
     <button class="clip-preview" type="button" aria-label="Play music clip" aria-pressed="false">
-      <svg class="play" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <circle cx="16" cy="16" r="16" fill="#FFFFFF"></circle>
-        <path class="play-icon" d="M12 9L23 16L12 23Z" fill="#3B523D"></path>
+      <svg class="play" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        <path class="play-icon" d="M5 2.5L17 10L5 17.5Z" fill="#FFFFFF"></path>
         <g class="pause-icon">
-          <rect x="11" y="9" width="4" height="14" fill="#3B523D"></rect>
-          <rect x="17" y="9" width="4" height="14" fill="#3B523D"></rect>
+          <rect x="4" y="2.5" width="4" height="15" fill="#FFFFFF"></rect>
+          <rect x="12" y="2.5" width="4" height="15" fill="#FFFFFF"></rect>
         </g>
       </svg>
       <span class="wave" aria-hidden="true">
