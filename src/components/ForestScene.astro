@@ -1,27 +1,18 @@
 ---
-import forestSvg from "../assets/forest.svg?raw";
-
-const topIds = ["bg-1", "bg-2", "bg-3", "bg-4", "bg-5", "bg-6", "bg-7", "bg-8", "bg-birds"];
+import topSvg from "../assets/forest-top.svg?raw";
 ---
 
-<div class="forest forest--full" aria-hidden="true">
-  <Fragment set:html={forestSvg} />
-</div>
 <div class="forest-top" aria-hidden="true">
-  <svg viewBox="0 0 320 80" class="forest-svg" focusable="false">
-    {topIds.map((id) => (
-      <use href={`#${id}`} />
-    ))}
-  </svg>
+  <Fragment set:html={topSvg} />
 </div>
 
 <script>
-  const forest = document.querySelector<HTMLElement>(".forest--full");
-  const svg = forest?.querySelector<SVGSVGElement>("svg");
-  const flowers = Array.from(forest?.querySelectorAll<SVGGElement>(".flower") ?? []);
+  const meadow = document.querySelector<HTMLElement>(".forest-bottom");
+  const svg = meadow?.querySelector<SVGSVGElement>("svg");
+  const flowers = Array.from(meadow?.querySelectorAll<SVGGElement>(".flower") ?? []);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  if (forest && svg && flowers.length && !reducedMotion.matches) {
+  if (meadow && svg && flowers.length && !reducedMotion.matches) {
     const RADIUS = 30;
     const flowersData = flowers.map((el) => ({
       el,
@@ -35,9 +26,7 @@ const topIds = ["bg-1", "bg-2", "bg-3", "bg-4", "bg-5", "bg-6", "bg-7", "bg-8", 
     let pointerActive = false;
 
     const clear = (flower: (typeof flowersData)[number]) => {
-      flower.el.style.removeProperty("--fx");
-      flower.el.style.removeProperty("--fy");
-      flower.el.style.removeProperty("--fr");
+      flower.el.style.removeProperty("transform");
     };
 
     const update = () => {
@@ -46,10 +35,10 @@ const topIds = ["bg-1", "bg-2", "bg-3", "bg-4", "bg-5", "bg-6", "bg-7", "bg-8", 
       if (!rect.width || !rect.height) return;
 
       const x = ((pointerX - rect.left) / rect.width) * 320;
-      const y = ((pointerY - rect.top) / rect.height) * 396;
+      const y = 304 + ((pointerY - rect.top) / rect.height) * 92;
       const brushing = pointerActive && y > 292 && x > -RADIUS && x < 320 + RADIUS;
 
-      forest.classList.toggle("is-brushing", brushing);
+      meadow.classList.toggle("is-brushing", brushing);
 
       for (const flower of flowersData) {
         if (!brushing) {
@@ -69,10 +58,11 @@ const topIds = ["bg-1", "bg-2", "bg-3", "bg-4", "bg-5", "bg-6", "bg-7", "bg-8", 
         const falloff = 1 - distance / RADIUS;
         const nx = dx / (distance || 1);
         const ny = dy / (distance || 1);
+        const fx = Math.round(nx * falloff * 3) / 2;
+        const fy = Math.round(ny * falloff * 2) / 2;
+        const fr = Math.round((nx * falloff * 6) / 2) * 2;
 
-        flower.el.style.setProperty("--fx", `${Math.round(nx * falloff * 3) / 2}px`);
-        flower.el.style.setProperty("--fy", `${Math.round(ny * falloff * 2) / 2}px`);
-        flower.el.style.setProperty("--fr", `${Math.round((nx * falloff * 6) / 2) * 2}deg`);
+        flower.el.style.transform = `translate(${fx}px, ${fy}px) rotate(${fr}deg)`;
       }
     };
 

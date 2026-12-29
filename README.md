@@ -30,8 +30,8 @@ pnpm exec cf deploy --prebuilt
 - `src/components/` holds one component per page piece (`Topbar`, `ForestScene`, `MeadowStrip`, `Intro`, `WorkSection`, `ProjectsSection`, `MusicRow`, `SocialsRow`, `EntryRow`, `ArrowLink`, `ToolIcon`, `LinkPreview`). Interactive scripts live next to the component they belong to.
 - `src/data/site.ts` holds all copy, links, and preview metadata. Edit copy here.
 - `src/data/tools.ts` maps the inline tool marks to their icons.
-- `src/styles/global.css` holds the design tokens and responsive layout. Desktop scales proportionally with the 1280px Paper artboard; below 1024px the forest splits into the treeline and meadow crops.
-- `src/assets/forest.svg` is the exported forest, with flowers grouped into `.flower` elements for the meadow interaction.
+- `src/styles/global.css` holds the design tokens and responsive layout. Below 1024px the forest splits into the treeline and meadow crops. Above 1024px the treeline and meadow bleed full width while the text column stays at the 1280px design size.
+- `src/assets/forest-top.svg` and `src/assets/forest-meadow.svg` are the exported treeline and meadow crops, with flowers grouped into `.flower` elements for the meadow interaction.
 
 ## Assets
 

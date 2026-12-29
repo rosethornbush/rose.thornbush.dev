@@ -16,7 +16,7 @@
   --mist: #c0d6c1;
   --serif: "Instrument Serif", "Instrument Serif Fallback", georgia, "times new roman", serif;
   --sans: "DM Sans Variable", "dm sans", system-ui, sans-serif;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 *,
@@ -81,7 +81,6 @@ button {
   color: #fff;
   font-size: 14px;
   line-height: 1;
-  transition: top 160ms var(--ease-out);
 }
 
 .skip-link:focus {
@@ -93,10 +92,6 @@ button {
   width: 100%;
   overflow-x: clip;
   background: var(--paper);
-}
-
-.forest--full {
-  display: none;
 }
 
 .forest-top,
@@ -114,6 +109,16 @@ button {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.flower {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 280ms steps(4, end);
+}
+
+.forest-bottom.is-brushing .flower {
+  transition: transform 120ms steps(2, end);
 }
 
 .site-header {
@@ -216,28 +221,32 @@ button {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-  transition: width 180ms var(--ease-out);
+  transition: transform 180ms var(--ease-out);
 }
 
 .tool svg {
   display: block;
   width: 100%;
   height: 100%;
-  transition: transform 200ms var(--ease-out);
+  transform-origin: center;
+  transition: transform 180ms var(--ease-out);
 }
 
-.tool:focus-visible,
-.tool.is-open {
-  width: 1em;
+.tool:has(~ .tool:is(:focus-visible, .is-open)) {
+  transform: translateX(-0.13em);
+}
+
+.tool:is(:focus-visible, .is-open) ~ .tool {
+  transform: translateX(0.13em);
 }
 
 .tool:focus-visible svg,
 .tool.is-open svg {
-  transform: translateY(-0.14em) rotate(-4deg);
+  transform: translateY(-0.14em) rotate(-4deg) scale(1.32);
 }
 
 .tool:active svg {
-  transform: scale(0.86);
+  transform: translateY(-0.14em) rotate(-4deg) scale(0.94);
   transition-duration: 100ms;
 }
 
@@ -275,12 +284,16 @@ button {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .tool:hover {
-    width: 1em;
+  .tool:has(~ .tool:hover) {
+    transform: translateX(-0.13em);
+  }
+
+  .tool:hover ~ .tool {
+    transform: translateX(0.13em);
   }
 
   .tool:hover svg {
-    transform: translateY(-0.14em) rotate(-4deg);
+    transform: translateY(-0.14em) rotate(-4deg) scale(1.32);
   }
 
   .tool:hover .tool-label {
@@ -303,11 +316,6 @@ button {
     position: absolute;
     inset: -0.55em -0.1em;
     content: "";
-  }
-
-  .tool:focus-visible,
-  .tool.is-open {
-    width: 1.2em;
   }
 }
 
@@ -486,7 +494,7 @@ button {
   pointer-events: none;
   transform: translate3d(-999px, -999px, 0);
   transition:
-    opacity 140ms ease,
+    opacity 140ms var(--ease-out),
     visibility 0s linear 140ms;
   will-change: transform;
 }
@@ -494,7 +502,7 @@ button {
 .link-preview.is-visible {
   opacity: 1;
   visibility: visible;
-  transition: opacity 140ms ease;
+  transition: opacity 140ms var(--ease-out);
 }
 
 .link-preview img {
@@ -562,44 +570,11 @@ button {
 
 @media (min-width: 1024px) {
   .page {
-    --u: calc(100vw / 1280);
-    min-height: calc(1842 * var(--u));
+    --u: 1px;
   }
 
-  .forest--full {
-    position: absolute;
-    top: calc(258 * var(--u));
-    left: 0;
-    z-index: 0;
-    display: block;
-    width: 100%;
-    pointer-events: none;
-  }
-
-  .forest--full .forest-svg {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-
-  .forest-top,
-  .forest-bottom {
-    display: none;
-  }
-
-  .flower {
-    transform: translate(var(--fx, 0px), var(--fy, 0px)) rotate(var(--fr, 0deg));
-    transform-box: fill-box;
-    transform-origin: 50% 100%;
-    transition: transform 520ms steps(6, end);
-  }
-
-  .forest--full.is-brushing .flower {
-    transition: transform 160ms steps(3, end);
-  }
-
-  .site-header {
-    height: calc(570 * var(--u));
+  .forest-top {
+    margin-top: 0;
   }
 
   .topbar {
@@ -636,9 +611,9 @@ button {
   .content {
     z-index: 2;
     gap: calc(18 * var(--u));
-    max-width: none;
-    padding: calc(54 * var(--u)) calc(230 * var(--u))
-      calc(377 * var(--u) + env(safe-area-inset-bottom, 0px));
+    max-width: calc(820 * var(--u));
+    margin-inline: auto;
+    padding: calc(46 * var(--u)) 0 calc(9 * var(--u));
   }
 
   .intro {
@@ -757,16 +732,25 @@ button {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-
   .flower {
     transform: none !important;
+    transition: none;
+  }
+
+  .tool,
+  .tool svg,
+  .arrow {
+    transition: none;
+  }
+
+  .tool,
+  .tool svg,
+  .arrow {
+    transform: none !important;
+  }
+
+  .tool-label {
+    transform: translate(-50%, 0) !important;
+    transition: opacity 140ms var(--ease-out);
   }
 }
