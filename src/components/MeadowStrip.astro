@@ -1,7 +1,11 @@
 ---
 import meadowSvg from "../assets/forest-meadow.svg?raw";
+import flowersSvg from "../assets/forest-flowers.svg?raw";
 ---
 
 <div class="forest-bottom" aria-hidden="true">
   <Fragment set:html={meadowSvg} />
+  <div class="forest-flowers">
+    <Fragment set:html={flowersSvg} />
+  </div>
 </div>

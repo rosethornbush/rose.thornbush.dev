@@ -138,7 +138,17 @@ button {
 }
 
 .forest-bottom {
+  position: relative;
   overflow: clip;
+}
+
+.forest-flowers {
+  position: absolute;
+  inset: 0;
+}
+
+.forest-flowers svg {
+  height: 100%;
 }
 
 .forest-top {
@@ -842,15 +852,31 @@ button {
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .forest-bottom svg {
+    .forest-bottom > svg {
       animation: meadow-parallax linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
+    .forest-flowers svg {
+      animation: flowers-parallax linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 100%;
     }
 
     @keyframes meadow-parallax {
       from {
-        transform: translate3d(0, 28px, 0);
+        transform: translate3d(0, 7%, 0);
+      }
+
+      to {
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes flowers-parallax {
+      from {
+        transform: translate3d(0, 15%, 0);
       }
 
       to {

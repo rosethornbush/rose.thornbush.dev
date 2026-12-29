@@ -8,8 +8,8 @@ import topSvg from "../assets/forest-top.svg?raw";
 
 <script>
   const meadow = document.querySelector<HTMLElement>(".forest-bottom");
-  const svg = meadow?.querySelector<SVGSVGElement>("svg");
-  const flowers = Array.from(meadow?.querySelectorAll<SVGGElement>(".flower") ?? []);
+  const svg = meadow?.querySelector<SVGSVGElement>(".forest-flowers svg");
+  const flowers = Array.from(svg?.querySelectorAll<SVGGElement>(".flower") ?? []);
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   if (meadow && svg && flowers.length && !reducedMotion.matches) {
