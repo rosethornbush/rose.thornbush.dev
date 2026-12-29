@@ -91,21 +91,32 @@ import topSvg from "../assets/forest-top.svg?raw";
       { passive: true },
     );
 
+    let touchReleaseTimer = 0;
+
     const handleTouch = (event: TouchEvent) => {
       const touch = event.touches[0];
       if (!touch) return;
+      window.clearTimeout(touchReleaseTimer);
       pointerX = touch.clientX;
       pointerY = touch.clientY;
       pointerActive = true;
       schedule();
     };
 
+    const releaseTouch = () => {
+      window.clearTimeout(touchReleaseTimer);
+      touchReleaseTimer = window.setTimeout(release, 500);
+    };
+
     window.addEventListener("touchstart", handleTouch, { passive: true });
     window.addEventListener("touchmove", handleTouch, { passive: true });
-    window.addEventListener("touchend", release, { passive: true });
-    window.addEventListener("touchcancel", release, { passive: true });
+    window.addEventListener("touchend", releaseTouch, { passive: true });
+    window.addEventListener("touchcancel", releaseTouch, { passive: true });
 
-    document.documentElement.addEventListener("pointerleave", release);
+    document.documentElement.addEventListener("pointerleave", (event) => {
+      if (event.pointerType === "touch") return;
+      release();
+    });
     window.addEventListener("blur", release);
   }
 </script>
