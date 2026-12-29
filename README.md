@@ -45,7 +45,7 @@ pnpm exec cf deploy --prebuilt
 - Link previews appear beside the pointer on hover and on keyboard focus; touch taps follow the link normally.
 - Tool marks lift on hover/focus/tap and reveal their name. The icon row keeps a fixed width so the paragraph never reflows.
 - Brushing the meadow bends flowers away from the pointer; they step back when the pointer leaves. Disabled under `prefers-reduced-motion`.
-- The music row plays `public/music/clip.mp3` through an audio element; the play/pause button toggles playback, the waveform fills with progress, and pixel petals/notes drift from the player while it plays (off under reduced motion).
+- The music row plays `public/music/clip.mp3` through an audio element; the play/pause button toggles playback, the waveform fills with progress, and pixel petals/notes drift slowly from the waveform while it plays (off under reduced motion).
 
 ## Deploy notes
 

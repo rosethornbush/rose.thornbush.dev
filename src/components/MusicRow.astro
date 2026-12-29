@@ -52,50 +52,52 @@ const wavePath =
     const particleMarkup = (color: string) => {
       const kind = Math.floor(Math.random() * 4);
       if (kind === 0) {
-        return `<svg viewBox="0 0 5 5" width="16" height="16" shape-rendering="crispEdges"><path fill="${color}" d="M2 0h1v1H2ZM1 1h3v3H1ZM2 4h1v1H2Z"/><path fill="#3b523d" d="M2 2h1v1H2Z"/></svg>`;
+        return `<svg viewBox="0 0 5 5" width="13" height="13" shape-rendering="crispEdges"><path fill="${color}" d="M2 0h1v1H2ZM1 1h3v3H1ZM2 4h1v1H2Z"/><path fill="#3b523d" d="M2 2h1v1H2Z"/></svg>`;
       }
       if (kind === 1) {
-        return `<svg viewBox="0 0 3 3" width="13" height="13" shape-rendering="crispEdges"><path fill="${color}" d="M1 0h1v3H1ZM0 1h3v1H0Z"/></svg>`;
+        return `<svg viewBox="0 0 3 3" width="11" height="11" shape-rendering="crispEdges"><path fill="${color}" d="M1 0h1v3H1ZM0 1h3v1H0Z"/></svg>`;
       }
       if (kind === 2) {
-        return `<svg viewBox="0 0 4 4" width="14" height="14" shape-rendering="crispEdges"><path fill="${color}" d="M1 0h2v1H1ZM0 1h4v2H0ZM1 3h2v1H1Z"/></svg>`;
+        return `<svg viewBox="0 0 4 4" width="12" height="12" shape-rendering="crispEdges"><path fill="${color}" d="M1 0h2v1H1ZM0 1h4v2H0ZM1 3h2v1H1Z"/></svg>`;
       }
-      return `<svg viewBox="0 0 4 5" width="12" height="15" shape-rendering="crispEdges"><path fill="#3b523d" d="M2 0h2v4H2ZM1 4h2v1H1Z"/></svg>`;
+      return `<svg viewBox="0 0 4 5" width="11" height="13" shape-rendering="crispEdges"><path fill="#3b523d" d="M2 0h2v4H2ZM1 4h2v1H1Z"/></svg>`;
     };
 
     const spawnParticle = () => {
-      if (reduceMotion.matches || fx.childElementCount >= 24) return;
+      if (reduceMotion.matches || fx.childElementCount >= 16) return;
       const particle = document.createElement("span");
       particle.className = "music-particle";
-      const width = button.offsetWidth || 136;
-      const height = button.offsetHeight || 32;
-      particle.style.left = `${8 + Math.random() * Math.max(12, width - 16)}px`;
-      particle.style.top = `${height * (0.25 + Math.random() * 0.5)}px`;
+      const waveRect = wave.getBoundingClientRect();
+      const fxRect = fx.getBoundingClientRect();
+      const left = waveRect.left - fxRect.left;
+      const top = waveRect.top - fxRect.top;
+      particle.style.left = `${left + 4 + Math.random() * Math.max(4, waveRect.width - 8)}px`;
+      particle.style.top = `${top + waveRect.height * (0.25 + Math.random() * 0.5)}px`;
       const color = colors[Math.floor(Math.random() * colors.length)];
       particle.innerHTML = particleMarkup(color);
       fx.append(particle);
 
-      const dx = (Math.random() - 0.5) * 64;
-      const rise = 46 + Math.random() * 44;
-      const rot = (Math.random() - 0.5) * 100;
-      const duration = 1000 + Math.random() * 700;
+      const dx = (Math.random() - 0.5) * 32;
+      const rise = 32 + Math.random() * 28;
+      const rot = (Math.random() - 0.5) * 70;
+      const duration = 1800 + Math.random() * 900;
       const anim = particle.animate(
         [
           {
-            transform: "translate(-50%, -50%) translate(0px, 0px) scale(0.5) rotate(0deg)",
+            transform: "translate(-50%, -50%) translate(0px, 0px) scale(0.7) rotate(0deg)",
             opacity: 0,
           },
           {
-            offset: 0.14,
-            transform: `translate(-50%, -50%) translate(${dx * 0.15}px, ${-rise * 0.12}px) scale(1) rotate(${rot * 0.15}deg)`,
+            offset: 0.2,
+            transform: `translate(-50%, -50%) translate(${dx * 0.16}px, ${-rise * 0.16}px) scale(1) rotate(${rot * 0.16}deg)`,
             opacity: 1,
           },
           {
-            transform: `translate(-50%, -50%) translate(${dx}px, ${-rise}px) scale(0.82) rotate(${rot}deg)`,
+            transform: `translate(-50%, -50%) translate(${dx}px, ${-rise}px) scale(0.88) rotate(${rot}deg)`,
             opacity: 0,
           },
         ],
-        { duration, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+        { duration, easing: "cubic-bezier(0.37, 0, 0.63, 1)" },
       );
       anim.onfinish = () => particle.remove();
       anim.oncancel = () => particle.remove();
@@ -111,7 +113,7 @@ const wavePath =
       stopFx();
       if (reduceMotion.matches) return;
       spawnParticle();
-      fxTimer = window.setInterval(spawnParticle, 120);
+      fxTimer = window.setInterval(spawnParticle, 280);
     };
 
     const render = () => {
