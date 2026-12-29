@@ -1,43 +1,52 @@
-# Astro Starter Kit: Minimal
+# rose.thornbush.dev
+
+Personal portfolio for Rose Thornbush. Built with Astro as a static site and deployed to Cloudflare Workers with the `cf` CLI.
+
+Design source: [Rose · open clearing](https://app.paper.design/file/01MB0KEZY6W3GV79DKBJZ1EB4H/Pa1/aH1) in Paper.
+
+## Commands
 
 ```sh
-pnpm create astro@latest -- --template minimal
+pnpm install
+pnpm dev          # local dev server
+pnpm build        # static build to dist/
+pnpm check        # astro check (TypeScript + .astro)
+pnpm lint         # oxlint
+pnpm format       # oxfmt .
+pnpm format:check # oxfmt --check .
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Cloudflare:
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+```sh
+pnpm exec cf dev              # run the Worker locally
+pnpm exec cf build            # build the deployable Worker
+pnpm exec cf deploy --prebuilt
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Structure
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+- `src/pages/index.astro` composes the page from components.
+- `src/components/` holds one component per page piece (`Topbar`, `ForestScene`, `MeadowStrip`, `Intro`, `WorkSection`, `ProjectsSection`, `MusicRow`, `SocialsRow`, `EntryRow`, `ArrowLink`, `ToolIcon`, `LinkPreview`). Interactive scripts live next to the component they belong to.
+- `src/data/site.ts` holds all copy, links, and preview metadata. Edit copy here.
+- `src/data/tools.ts` maps the inline tool marks to their icons.
+- `src/styles/global.css` holds the design tokens and responsive layout. Desktop scales proportionally with the 1280px Paper artboard; below 1024px the forest splits into the treeline and meadow crops.
+- `src/assets/forest.svg` is the exported forest, with flowers grouped into `.flower` elements for the meadow interaction.
 
-Any static assets, like images, can be placed in the `public/` directory.
+## Assets
 
-## 🧞 Commands
+- Forest, pixel rose, OG image, and favicon come from the Paper design.
+- Tool marks: Paper brand mark, plus Simple Icons for Photoshop, React, TypeScript, and Next.js.
+- Link preview screenshots live in `public/previews/` (800×500 JPEG). Swap the files there to refresh a preview.
 
-All commands are run from the root of the project, from a terminal:
+## Behaviour
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
+- Link previews appear beside the pointer on hover and on keyboard focus; touch taps follow the link normally.
+- Tool marks lift on hover/focus/tap and reveal their name. The icon row keeps a fixed width so the paragraph never reflows.
+- Brushing the meadow bends flowers away from the pointer; they step back when the pointer leaves. Disabled under `prefers-reduced-motion`.
+- The music row renders the Paper concept player as a static visual. Add an audio clip and wire the control when a clip is ready.
 
-## 👀 Want to learn more?
+## Deploy notes
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- Worker name: `rose-thornbush-dev` (see `cloudflare.config.ts`). Attach the `rose.thornbush.dev` custom domain in Cloudflare.
+- Redirect `roselyn.thornbush.dev` to `rose.thornbush.dev` with a Cloudflare Redirect Rule (301, preserve path).
