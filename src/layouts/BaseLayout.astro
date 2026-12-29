@@ -17,32 +17,10 @@ const ogImage = new URL("/og.png", site.url).toString();
 const discordEmbed = JSON.stringify({
   component: {
     type: 17,
-    accent_color: parseInt("3B523D", 16),
     components: [
       {
-        type: 9,
-        components: [
-          { type: 10, content: `## **[${site.name}](${site.url})**\n${site.description}` },
-        ],
-        accessory: { type: 2, style: 5, url: site.url, label: "open site" },
-      },
-      {
         type: 12,
-        items: [{ media: { url: ogImage }, description: site.ogAlt }],
-      },
-      { type: 14, spacing: 1 },
-      {
-        type: 1,
-        components: [
-          { type: 2, style: 5, url: "https://github.com/rosethornbush", label: "github" },
-          { type: 2, style: 5, url: "https://twitter.com/roseratops", label: "twitter" },
-          {
-            type: 2,
-            style: 5,
-            url: "https://files.thornbush.dev/resume.pdf",
-            label: "résumé",
-          },
-        ],
+        items: [{ media: { url: ogImage }, description: `${site.name} — ${site.ogAlt}` }],
       },
     ],
   },
