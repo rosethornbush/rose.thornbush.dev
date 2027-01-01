@@ -4,7 +4,6 @@ import "@fontsource-variable/dm-sans/index.css";
 import "../styles/global.css";
 import instrumentSerifUrl from "@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url";
 import dmSansUrl from "@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2?url";
-import moonDarkSvg from "../assets/moon-dark.svg?raw";
 import { site } from "../data/site";
 
 interface Props {
@@ -88,15 +87,6 @@ const discordEmbed = JSON.stringify({
     </a>
     <slot />
     <div class="scroll-thumb" aria-hidden="true"></div>
-    <div class="theme-transition" popover="manual" aria-hidden="true">
-      <canvas class="theme-transition__glow"></canvas>
-      <canvas class="theme-transition__canvas"></canvas>
-      <div class="theme-transition__sky">
-        <div class="theme-transition__moon">
-          <Fragment set:html={moonDarkSvg} />
-        </div>
-      </div>
-    </div>
     <script>
       const thumb = document.querySelector<HTMLElement>(".scroll-thumb");
 

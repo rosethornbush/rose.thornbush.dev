@@ -7,126 +7,6 @@
   line-gap-override: 0%;
 }
 
-@property --paper {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #ffffff;
-}
-
-@property --ink {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #212e22;
-}
-
-@property --forest {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #3b523d;
-}
-
-@property --moss {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #5e7a60;
-}
-
-@property --sage {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #8aa68b;
-}
-
-@property --mist {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #c0d6c1;
-}
-
-@property --greeting {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #212e22;
-}
-
-@property --brand-main {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #3b523d;
-}
-
-@property --brand-cut {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #ffffff;
-}
-
-@property --brand-hi {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
-
-@property --brand-shade {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: transparent;
-}
-
-@property --pill-bg {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #3b523d;
-}
-
-@property --pill-border {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #3b523d;
-}
-
-@property --pill-color {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #ffffff;
-}
-
-@property --pill-wave {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #ffffff;
-}
-
-@property --pill-hover-bg {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #3b523d;
-}
-
-@property --pill-hover-border {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #212e22;
-}
-
-@property --pill-playing-bg {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #3b523d;
-}
-
-@property --pill-playing-border {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #8aa68b;
-}
-
-@property --preview-bg {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #ffffff;
-}
-
 :root {
   --paper: #ffffff;
   --ink: #212e22;
@@ -253,69 +133,9 @@ button {
   transition-duration: 320ms;
 }
 
-.theme-transition {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100dvh;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.theme-transition__canvas,
-.theme-transition__glow {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-}
-
-.theme-transition__glow {
-  pointer-events: none;
-}
-
-.theme-transition__sky {
-  display: none;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.theme-transition__moon {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  line-height: 0;
-  will-change: transform;
-}
-
-.theme-transition__moon svg {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-}
-
 :root.is-theme-transitioning {
-  overflow: hidden;
+  view-transition-name: none;
   overscroll-behavior: none;
-  transition-property:
-    --paper, --ink, --forest, --moss, --sage, --mist, --greeting, --brand-main, --brand-cut,
-    --brand-hi, --brand-shade, --pill-bg, --pill-border, --pill-color, --pill-wave, --pill-hover-bg,
-    --pill-hover-border, --pill-playing-bg, --pill-playing-border, --preview-bg;
-  transition-duration: 2240ms;
-  transition-timing-function: cubic-bezier(0.33, 0, 0.67, 1);
 }
 
 :root.is-theme-transitioning .forest-top__layer,
@@ -324,6 +144,126 @@ button {
   transition-property: opacity;
   transition-duration: 2240ms;
   transition-timing-function: cubic-bezier(0.33, 0, 0.67, 1);
+}
+
+:root.is-theme-transitioning {
+  --orbit-radius: clamp(56px, 12.5vw, 160px);
+  --orbit-time: 2800ms;
+  --orbit-ease: cubic-bezier(0.33, 0, 0.67, 1);
+}
+
+.is-theme-transitioning :is(#forest-water, #forest-water-shadow) {
+  filter: url("#forest-water-fade-filter");
+}
+
+::view-transition-group(sky) {
+  clip-path: inset(0 0 41.25%);
+  mask:
+    linear-gradient(black 0 0),
+    url("../assets/forest-top-dark.svg") center / 100% 100% no-repeat;
+  mask-composite: exclude;
+}
+
+::view-transition-old(sky),
+::view-transition-new(sky) {
+  mix-blend-mode: normal;
+  animation: orbit var(--orbit-time) var(--orbit-ease) both;
+  background: none 51.0135% 13.7931% / 7.5% 27.5% no-repeat;
+}
+
+::view-transition-new(sky) {
+  animation-name: rise;
+  background-image: url("../assets/moon-dark.svg");
+}
+
+:root[data-theme="dark"]::view-transition-old(sky),
+:root[data-theme="light"]::view-transition-new(sky) {
+  background-image: url("../assets/sun.svg");
+}
+
+:root[data-theme="dark"]::view-transition-old(sky) {
+  animation-name: orbit, sunlight;
+}
+
+:root[data-theme="light"]::view-transition-new(sky) {
+  animation-name: rise, sunlight;
+}
+
+@keyframes orbit {
+  from {
+    transform: translateY(var(--orbit-radius)) rotate(0deg)
+      translateY(calc(-1 * var(--orbit-radius))) rotate(0deg);
+  }
+  to {
+    transform: translateY(var(--orbit-radius)) rotate(180deg)
+      translateY(calc(-1 * var(--orbit-radius))) rotate(-180deg);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(var(--orbit-radius)) rotate(180deg)
+      translateY(calc(-1 * var(--orbit-radius))) rotate(-180deg);
+  }
+  to {
+    transform: translateY(var(--orbit-radius)) rotate(360deg)
+      translateY(calc(-1 * var(--orbit-radius))) rotate(-360deg);
+  }
+}
+
+@keyframes sunlight {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  90% {
+    opacity: 1;
+  }
+}
+
+.forest-dither {
+  display: none;
+}
+.is-theme-transitioning .forest-dither {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.is-theme-transitioning .site-header::before {
+  content: "";
+  background: linear-gradient(#54284800, #ac566c66 44%, #ff955999 73%, #c1677300) 0 0 / 100% 82lvh
+    no-repeat;
+  opacity: calc(var(--warm, 0) * 0.85);
+}
+#forest-stars path {
+  opacity: 0;
+}
+
+:root[data-theme="dark"] #forest-stars path {
+  opacity: 1;
+}
+
+:root.is-theme-transitioning #forest-stars path {
+  transition: opacity 680ms ease-in-out;
+}
+
+:root.is-theme-transitioning[data-theme="dark"] #forest-stars path {
+  transition-duration: 960ms;
+  transition-delay: 1260ms;
+}
+
+:root.is-theme-transitioning[data-theme="dark"] #forest-stars path:last-child {
+  transition-delay: 1050ms;
+}
+
+:root.is-theme-transitioning[data-theme="light"] #forest-stars path:last-child {
+  transition-delay: 140ms;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -400,56 +340,71 @@ button {
   image-rendering: pixelated;
 }
 
+:root[data-theme="dark"] .forest-moon {
+  display: block;
+}
+:root.is-theme-transitioning .forest-moon {
+  display: block;
+  inset: 0;
+  width: auto;
+  height: auto;
+  view-transition-name: sky;
+}
+:root.is-theme-transitioning .forest-moon svg {
+  display: none;
+}
+:root.is-moon-setting[data-theme="dark"] .forest-moon svg,
+:root.is-theme-transitioning[data-theme="dark"]:not(:active-view-transition) .forest-moon svg {
+  display: block;
+  position: absolute;
+  top: 10%;
+  left: 47.1875%;
+  width: 7.5%;
+  height: 27.5%;
+}
+.is-theme-transitioning .site-header::before,
 .forest-moon-glow,
 .forest-sun-glow {
   position: absolute;
-  inset: 0;
+  inset: 0 0 10.3125vw;
   z-index: 0;
-  opacity: 0;
-  background-repeat: no-repeat;
   pointer-events: none;
 }
 
-.site-header > :not(.forest-moon-glow, .forest-sun-glow) {
-  position: relative;
-  z-index: 1;
-}
-
-#forest-stars path {
+.forest-moon-glow,
+.forest-sun-glow {
+  mask: var(--glow-grain) repeat;
+  background-repeat: no-repeat;
+  background-size: clamp(279px, 116.25vw, 1488px) clamp(180px, 75vw, 960px);
   opacity: 0;
 }
 
-:root[data-theme="dark"] #forest-stars path {
-  opacity: 1;
-}
-
-:root.is-theme-transitioning #forest-stars path {
-  transition: opacity 680ms ease-in-out;
-}
-
-:root.is-theme-transitioning[data-theme="dark"] #forest-stars path {
-  transition-duration: 960ms;
-  transition-delay: 1260ms;
-}
-
-:root.is-theme-transitioning[data-theme="dark"] #forest-stars path:last-child {
-  transition-delay: 1050ms;
-}
-
-:root.is-theme-transitioning[data-theme="light"] #forest-stars path:last-child {
-  transition-delay: 140ms;
+.forest-moon-glow {
+  background-image: radial-gradient(ellipse closest-side, #daecff, #abc7edac 32%, #abc7ed00);
+  background-position: calc(50% + 0.9375vw - var(--orbit-x, 0px))
+    calc(100% - 8.75vw + clamp(90px, 37.5vw, 480px) + var(--moon-y, 0px));
 }
 
 :root[data-theme="dark"] .forest-moon-glow {
   opacity: 0.28;
 }
-
-:root[data-theme="dark"] .forest-moon {
-  display: block;
+:root.is-theme-transitioning .forest-moon-glow {
+  opacity: var(--moon-light, 0);
+}
+:root.is-theme-transitioning[data-theme="dark"] .forest-moon-glow {
+  opacity: var(--moon-light, 0.28);
 }
 
-:root.is-theme-transitioning .forest-moon {
-  display: none;
+.forest-sun-glow {
+  background-image: radial-gradient(ellipse closest-side, #ffdf9f 12px, #fc9464ac 32%, #f07a6900);
+  background-position: calc(50% + 0.9375vw + var(--orbit-x, 0px))
+    calc(100% - 8.75vw + clamp(90px, 37.5vw, 480px) + var(--sun-y, 0px));
+  opacity: var(--warm, 0);
+}
+
+.site-header > :not(.forest-moon-glow, .forest-sun-glow) {
+  position: relative;
+  z-index: 1;
 }
 
 .forest-top__layer--dark,

@@ -25,110 +25,9 @@
 </nav>
 
 <script>
-  import moonDarkSvg from "../assets/moon-dark.svg?raw";
-  import topDarkSvgUrl from "../assets/forest-top-dark.svg?url";
-
   const brand = document.querySelector<HTMLButtonElement>(".brand");
   const root = document.documentElement;
   const themeColor = document.querySelector<HTMLMetaElement>("#theme-color");
-  const transitionEl = document.querySelector<HTMLDivElement>(".theme-transition");
-  const canvas = transitionEl?.querySelector<HTMLCanvasElement>(".theme-transition__canvas");
-  const glowCanvas = transitionEl?.querySelector<HTMLCanvasElement>(".theme-transition__glow");
-  const skyEl = transitionEl?.querySelector<HTMLDivElement>(".theme-transition__sky");
-  const moonEl = transitionEl?.querySelector<HTMLDivElement>(".theme-transition__moon");
-  const moonSvg = moonEl?.querySelector("svg");
-  const moonImage = new Image();
-  moonImage.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-    moonDarkSvg.replace("<svg ", '<svg width="24" height="22" '),
-  )}`;
-  const forestMaskImage = new Image();
-  forestMaskImage.src = topDarkSvgUrl;
-  const SKY_MASK_PAD = 320;
-  const skyMaskCanvas = document.createElement("canvas");
-  skyMaskCanvas.width = 320;
-  skyMaskCanvas.height = 80 + SKY_MASK_PAD;
-  const glowLayer = document.querySelector<HTMLElement>(".forest-moon-glow");
-  const WATERLINE = 47;
-  let skyMaskUrl = "";
-  const buildForestMask = () => {
-    const skyCtx = skyMaskCanvas.getContext("2d");
-    if (!skyCtx) return;
-    skyCtx.globalCompositeOperation = "source-over";
-    skyCtx.fillStyle = "#fff";
-    skyCtx.fillRect(0, 0, 320, 80 + SKY_MASK_PAD);
-    skyCtx.globalCompositeOperation = "destination-out";
-    skyCtx.imageSmoothingEnabled = false;
-    skyCtx.drawImage(forestMaskImage, 0, SKY_MASK_PAD, 320, 80);
-    skyCtx.fillRect(0, SKY_MASK_PAD + WATERLINE, 320, 80 - WATERLINE);
-    skyCtx.globalCompositeOperation = "source-over";
-    try {
-      skyMaskUrl = skyMaskCanvas.toDataURL();
-    } catch {
-      skyMaskUrl = "";
-    }
-    updateMoonGlowLayer();
-  };
-  forestMaskImage.addEventListener("load", buildForestMask);
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const DURATION = 2800;
-  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  const hash = (x: number, y: number) => {
-    const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-    return v - Math.floor(v);
-  };
-
-  const sunLayer = document.querySelector<HTMLElement>(".forest-sun-glow");
-  const grain = document.createElement("canvas");
-  grain.width = grain.height = 256;
-  const grainCtx = grain.getContext("2d")!;
-  for (let y = 0; y < 64; y++) {
-    for (let x = 0; x < 64; x++) {
-      const noise = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 + hash(x, y) - 1;
-      grainCtx.globalAlpha = Math.max(0, noise) * 0.68;
-      grainCtx.fillRect(x * 4, y * 4, 4, 4);
-    }
-  }
-  const grainMask = `url(${grain.toDataURL()})`;
-  const glowSize = () => {
-    const y = Math.max(90, Math.min(480, window.innerWidth * 0.375));
-    return { x: y * 1.55, y };
-  };
-  const updateMoonGlowLayer = () => {
-    const headerEl = document.querySelector<HTMLElement>(".site-header");
-    const topEl = document.querySelector<HTMLElement>(".forest-top");
-    if (!glowLayer || !headerEl || !topEl) return;
-    const header = headerEl.getBoundingClientRect();
-    const rect = topEl.getBoundingClientRect();
-    const radius = glowSize();
-    const cx = rect.left - header.left + (163 / 320) * rect.width;
-    const cy = rect.top - header.top + (19 / 80) * rect.height;
-    glowLayer.style.backgroundImage =
-      "radial-gradient(ellipse closest-side, #daecff, #abc7edac 32%, #abc7ed00)";
-    if (sunLayer)
-      sunLayer.style.backgroundImage =
-        "radial-gradient(ellipse closest-side, #ffdf9f 12px, #fc9464ac 32%, #f07a6900)";
-    glowLayer.style.backgroundPosition = `${cx - radius.x}px ${cy - radius.y}px`;
-    for (const layer of [glowLayer, sunLayer]) {
-      if (!layer) continue;
-      layer.style.clipPath = "";
-      layer.style.backgroundSize = `${2 * radius.x}px ${2 * radius.y}px`;
-      layer.style.maskImage = skyMaskUrl ? `${grainMask}, url(${skyMaskUrl})` : grainMask;
-      const maskScale = (80 + SKY_MASK_PAD) / 80;
-      layer.style.maskSize = `256px 256px, ${rect.width.toFixed(1)}px ${(rect.height * maskScale).toFixed(1)}px`;
-      layer.style.maskPosition = `0 0, ${(rect.left - header.left).toFixed(1)}px ${(rect.top - header.top - rect.height * (SKY_MASK_PAD / 80)).toFixed(1)}px`;
-      layer.style.maskRepeat = "repeat, no-repeat";
-      layer.style.maskComposite = "intersect";
-    }
-  };
-  updateMoonGlowLayer();
-  if (forestMaskImage.complete && forestMaskImage.naturalWidth) buildForestMask();
-  window.addEventListener("resize", updateMoonGlowLayer);
-  window.addEventListener("load", updateMoonGlowLayer);
-  let orbitPhase = root.dataset.theme === "dark" ? 1 : 0;
-  let transitioning = false;
-  let cancelOverlay: (() => void) | null = null;
-  let cleanupTimer = 0;
-
   const syncTheme = (theme: "light" | "dark") => {
     root.dataset.theme = theme;
     const dark = theme === "dark";
@@ -136,7 +35,8 @@
     brand?.setAttribute("aria-pressed", String(dark));
     brand?.setAttribute("aria-label", label);
     brand?.setAttribute("title", label);
-    themeColor?.setAttribute("content", dark ? "#111622" : "#ffffff");
+    if (!root.classList.contains("is-theme-transitioning"))
+      themeColor?.setAttribute("content", dark ? "#111622" : "#ffffff");
   };
 
   const ease = (a: number, b: number, p: number) => {
@@ -144,391 +44,124 @@
     return t * t * (3 - 2 * t);
   };
 
-  const getLayout = () => {
-    const width = window.innerWidth;
-    const height = window.innerHeight;
-    const topEl = document.querySelector<HTMLElement>(".forest-top");
-    let rect = topEl?.getBoundingClientRect();
-    if (!rect || rect.width <= 0 || rect.bottom <= 0 || rect.top >= height) {
-      const w = Math.min(width, 1280);
-      const h = w * (80 / 320);
-      const top = Math.max(0, height * 0.06);
-      rect = new DOMRect((width - w) / 2, top, w, h);
-    }
-    const moonHome = {
-      x: rect.left + (163 / 320) * rect.width,
-      y: rect.top + (19 / 80) * rect.height,
-    };
-    const radius = Math.min(Math.max(width * 0.125, 56), 160);
-    const center = { x: moonHome.x, y: moonHome.y + radius };
-    return { width, height, rect, moonHome, radius, center };
-  };
-
-  const moonAt = (layout: ReturnType<typeof getLayout>, phase: number) => {
-    const angle = Math.PI * phase;
-    return {
-      x: layout.center.x - layout.radius * Math.sin(angle),
-      y: layout.center.y + layout.radius * Math.cos(angle),
-    };
-  };
-
-  const setOverlayStart = (layout: ReturnType<typeof getLayout>, startPhase: number) => {
-    const moonWidth = layout.rect.width * (24 / 320);
-    const moonHeight = layout.rect.height * (22 / 80);
-    const moonPos = moonAt(layout, startPhase);
-    moonEl!.style.width = `${moonWidth}px`;
-    moonEl!.style.height = `${moonHeight}px`;
-    moonEl!.style.transform = `translate3d(${(moonPos.x - moonWidth / 2).toFixed(2)}px, ${(moonPos.y - moonHeight / 2).toFixed(2)}px, 0)`;
-  };
-
-  const drawOverlay = (
-    target: HTMLCanvasElement,
-    glowTarget: HTMLCanvasElement,
-    moon: HTMLDivElement,
-    layout: ReturnType<typeof getLayout>,
-    startPhase: number,
-    endPhase: number,
-  ) => {
-    const ctx = target.getContext("2d");
-    const glowCtx = glowTarget.getContext("2d");
-    if (!ctx || !glowCtx) return () => {};
-
-    const cell = 4;
-    const cols = Math.ceil(layout.width / cell);
-    const rows = Math.ceil(layout.height / cell);
-    target.width = cols;
-    target.height = rows;
-    glowTarget.width = layout.width;
-    glowTarget.height = layout.height;
-
-    const moonWidth = layout.rect.width * (24 / 320);
-    const moonHeight = layout.rect.height * (22 / 80);
-    const waterGlowEl = document.querySelector<SVGRectElement>(".forest-water-glow");
-    const waterGlintsEl = document.querySelector<SVGRectElement>(".forest-water-glints");
-    const waterSunGradient = document.querySelector<SVGRadialGradientElement>("#forest-water-sun");
-    const waterFadeFunc = document.querySelector<SVGFEFuncAElement>("#forest-water-fade-func");
-    const waterGroups = Array.from(
-      document.querySelectorAll<SVGGElement>(
-        "#forest-water, #forest-water-shadow, #forest-water-highlights",
-      ),
-    );
-    const waterFilterGroups = Array.from(
-      document.querySelectorAll<SVGGElement>("#forest-water, #forest-water-shadow"),
-    );
-    for (const group of waterFilterGroups) {
-      group.style.filter = "url(#forest-water-fade-filter)";
-    }
-
-    const greetingEl = document.querySelector<HTMLElement>(".greeting");
-    let greetingDraw: {
-      text: string;
-      font: string;
-      letterSpacing: string;
-      cx: number;
-      baseline: number;
-    } | null = null;
-    if (greetingEl) {
-      const rect = greetingEl.getBoundingClientRect();
-      const style = getComputedStyle(greetingEl);
-      const text = greetingEl.textContent ?? "";
-      const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-      const letterSpacing = style.letterSpacing;
-      glowCtx.font = font;
-      if ("letterSpacing" in glowCtx) glowCtx.letterSpacing = letterSpacing;
-      const metrics = glowCtx.measureText(text);
-      const ascent = metrics.fontBoundingBoxAscent ?? metrics.actualBoundingBoxAscent;
-      const descent = metrics.fontBoundingBoxDescent ?? metrics.actualBoundingBoxDescent;
-      const lineHeight = Number.parseFloat(style.lineHeight) || rect.height;
-      greetingDraw = {
-        text,
-        font,
-        letterSpacing,
-        cx: rect.left + rect.width / 2,
-        baseline: rect.top + (lineHeight - (ascent + descent)) / 2 + ascent,
-      };
-    }
-
-    const glow = glowCtx.createLinearGradient(0, 0, 0, layout.height * 0.82);
-    glow.addColorStop(0, "#54284800");
-    glow.addColorStop(0.44, "#ac566c66");
-    glow.addColorStop(0.73, "#ff955999");
-    glow.addColorStop(1, "#c1677300");
-    const glowRadius = glowSize();
-    const glowBounds = glowLayer?.getBoundingClientRect();
-
-    const ditherCanvas = document.createElement("canvas");
-    ditherCanvas.width = cols;
-    ditherCanvas.height = rows;
-    const ditherCtx = ditherCanvas.getContext("2d");
-    const ditherImage = ditherCtx?.createImageData(cols, rows);
-    const ditherData = ditherImage
-      ? new Uint32Array(ditherImage.data.buffer)
-      : new Uint32Array(cols * rows);
-    const pack = (hex: string) => {
-      const r = Number.parseInt(hex.slice(1, 3), 16);
-      const g = Number.parseInt(hex.slice(3, 5), 16);
-      const b = Number.parseInt(hex.slice(5, 7), 16);
-      return (b << 16) | (g << 8) | r;
-    };
-    const cWarmLightA = pack("#fff1cf");
-    const cWarmLightB = pack("#ffb986");
-    const cCoolLightA = pack("#daecff");
-    const cCoolLightB = pack("#abc7ed");
-    const cCoolDarkA = pack("#111622");
-    const cCoolDarkB = pack("#354056");
-    const cWarmDarkA = pack("#542848");
-    const cWarmDarkB = pack("#d76651");
-    const totalCells = cols * rows;
-    const ditherGroups = new Uint8Array(totalCells);
-    const groupAlpha = new Uint32Array(17);
-    const lightFlags = new Uint8Array(totalCells);
-    const warmBases = new Uint8Array(totalCells);
-    const gyDarks = new Uint8Array(totalCells);
-    const lightWarmColors = new Uint32Array(totalCells);
-    const lightCoolColors = new Uint32Array(totalCells);
-    const darkWarmColors = new Uint32Array(totalCells);
-    const darkCoolColors = new Uint32Array(totalCells);
-    const xCenters = new Float32Array(cols);
-    const yCenters = new Float32Array(rows);
-    for (let gx = 0; gx < cols; gx++) xCenters[gx] = (gx + 0.5) * cell;
-    for (let gy = 0; gy < rows; gy++) yCenters[gy] = (gy + 0.5) * cell;
-    let cellIndex = 0;
-    for (let gy = 0; gy < rows; gy++) {
-      const y = yCenters[gy];
-      const gyArt = (y - layout.rect.top) / layout.rect.height;
-      for (let gx = 0; gx < cols; gx++, cellIndex++) {
-        const density = gyArt >= 0 && gyArt <= 1 ? 4 : 5;
-        if (BAYER[(gy & 3) * 4 + (gx & 3)] >= density) continue;
-        ditherGroups[cellIndex] = 1 + Math.floor(hash(gx + 31, gy + 19) * 16);
-        lightFlags[cellIndex] = hash(gx + 11, gy + 7) > 0.5 ? 1 : 0;
-        warmBases[cellIndex] = gyArt > 0.24 && gyArt < 0.76 ? 1 : 0;
-        gyDarks[cellIndex] = gyArt > 0.7 ? 1 : 0;
-        const h = hash(gx, gy) > 0.5;
-        lightWarmColors[cellIndex] = h ? cWarmLightA : cWarmLightB;
-        lightCoolColors[cellIndex] = h ? cCoolLightA : cCoolLightB;
-        darkWarmColors[cellIndex] = h ? cWarmDarkA : cWarmDarkB;
-        darkCoolColors[cellIndex] = h ? cCoolDarkA : cCoolDarkB;
-      }
-    }
-
-    const start = performance.now();
-    let frame = 0;
-
-    const render = (now: number) => {
-      const t = Math.min(1, (now - start) / DURATION);
-      const phase = startPhase + ease(0, 1, t) * (endPhase - startPhase);
-      const p = 1 - Math.abs(1 - (phase % 2));
-      const angle = Math.PI * phase;
-      const dx = layout.radius * Math.sin(angle);
-      const dy = layout.radius * Math.cos(angle);
-      const sun = { x: layout.center.x + dx, y: layout.center.y - dy };
-      const moonPos = moonAt(layout, phase);
-      const dusk = ease(0.08, 0.78, p);
-      const warm =
-        startPhase % 2 === 1 && p < 0.4
-          ? Math.sin((Math.PI * p) / 0.8)
-          : Math.sin(Math.PI * ease(0, 0.8, p));
-      const amount = Math.sin(Math.PI * p) ** 3.2;
-      const waterFade = startPhase % 2 === 1 ? ease(0.5, 1, p) : ease(0, 0.8, p);
-      for (const group of waterGroups) group.style.opacity = waterFade.toFixed(3);
-      if (waterFadeFunc) {
-        waterFadeFunc.setAttribute("intercept", (-1.8 + 2.8 * waterFade).toFixed(2));
-      }
-      if (waterGlowEl) waterGlowEl.style.opacity = (warm * 0.05).toFixed(3);
-      if (waterGlintsEl) waterGlintsEl.style.opacity = (warm * 0.85).toFixed(3);
-      if (waterSunGradient) {
-        const reflectionX = 160 + 14 * Math.sin(angle);
-        waterSunGradient.setAttribute("cx", reflectionX.toFixed(1));
-      }
-
-      ctx.clearRect(0, 0, cols, rows);
-      glowCtx.clearRect(0, 0, layout.width, layout.height);
-
-      const sx = sun.x / cell;
-      const sy = sun.y / cell;
-
-      glowCtx.save();
-      glowCtx.beginPath();
-      glowCtx.rect(0, 0, layout.width, layout.rect.bottom);
-      glowCtx.clip();
-
-      glowCtx.globalAlpha = warm * 0.85;
-      glowCtx.fillStyle = glow;
-      glowCtx.fillRect(0, 0, layout.width, layout.height);
-
-      if (sunLayer && glowBounds) {
-        sunLayer.style.backgroundPosition = `${sun.x - glowBounds.left - glowRadius.x}px ${sun.y - glowBounds.top - glowRadius.y}px`;
-        sunLayer.style.opacity = String(warm);
-      }
-
-      if (glowLayer && glowBounds) {
-        glowLayer.style.backgroundPosition = `${moonPos.x - glowBounds.left - glowRadius.x}px ${moonPos.y - glowBounds.top - glowRadius.y}px`;
-        glowLayer.style.opacity = String(0.28 * ease(0, 0.4, p));
-      }
-      glowCtx.globalAlpha = ease(0, 0.09, p);
-      const sunBlock = layout.rect.width / 320;
-      const sunX = Math.round(sun.x / sunBlock) * sunBlock;
-      const sunY = Math.round(sun.y / sunBlock) * sunBlock;
-      for (let i = -9; i <= 9; i++) {
-        const w = Math.round(Math.sqrt(85 - i * i));
-        glowCtx.fillStyle = i > 5 ? "#ffdd8c" : "#fff4ca";
-        glowCtx.fillRect(sunX - w * sunBlock, sunY + i * sunBlock, w * 2 * sunBlock, sunBlock);
-      }
-      glowCtx.globalAlpha = 1;
-
-      if (moonImage.complete && moonImage.naturalWidth) {
-        glowCtx.save();
-        glowCtx.translate(moonPos.x, moonPos.y);
-        glowCtx.rotate((-Math.sin(angle) * Math.PI) / 6);
-        glowCtx.imageSmoothingEnabled = false;
-        glowCtx.drawImage(moonImage, -moonWidth / 2, -moonHeight / 2, moonWidth, moonHeight);
-        glowCtx.restore();
-      }
-
-      if (greetingDraw) {
-        glowCtx.globalCompositeOperation = "destination-out";
-        glowCtx.fillStyle = "#000";
-        glowCtx.font = greetingDraw.font;
-        if ("letterSpacing" in glowCtx) glowCtx.letterSpacing = greetingDraw.letterSpacing;
-        glowCtx.textAlign = "center";
-        glowCtx.textBaseline = "alphabetic";
-        glowCtx.fillText(greetingDraw.text, greetingDraw.cx, greetingDraw.baseline);
-        if ("letterSpacing" in glowCtx) glowCtx.letterSpacing = "0px";
-        glowCtx.globalCompositeOperation = "source-over";
-      }
-
-      if (forestMaskImage.complete && forestMaskImage.naturalWidth) {
-        glowCtx.globalCompositeOperation = "destination-out";
-        glowCtx.imageSmoothingEnabled = false;
-        glowCtx.drawImage(
-          forestMaskImage,
-          layout.rect.left,
-          layout.rect.top,
-          layout.rect.width,
-          layout.rect.height,
-        );
-        glowCtx.fillStyle = "#000";
-        const waterY = layout.rect.top + (WATERLINE / 80) * layout.rect.height;
-        glowCtx.fillRect(layout.rect.left, waterY, layout.rect.width, layout.rect.bottom - waterY);
-        glowCtx.globalCompositeOperation = "source-over";
-      }
-      glowCtx.restore();
-
-      if (p > 0 && p < 1) {
-        for (let group = 1; group <= 16; group++) {
-          const onset = (group - 1) * 0.04;
-          groupAlpha[group] = Math.round(23 * ease(onset, onset + 0.4, amount)) << 24;
-        }
-        const nearR2 = (layout.radius * 1.23) ** 2;
-        const sunXf = sun.x;
-        const sunYf = sun.y;
-        let idx = 0;
-        for (let gy = 0; gy < rows; gy++) {
-          const dy = yCenters[gy] - sunYf;
-          const dy2 = dy * dy;
-          for (let gx = 0; gx < cols; gx++, idx++) {
-            const alpha = groupAlpha[ditherGroups[idx]];
-            if (!alpha) {
-              ditherData[idx] = 0;
-              continue;
-            }
-            const dx = xCenters[gx] - sunXf;
-            const warmArea = warmBases[idx] === 1 || dx * dx + dy2 < nearR2;
-            if (lightFlags[idx] === 1) {
-              ditherData[idx] = warmArea ? lightWarmColors[idx] : lightCoolColors[idx];
-            } else {
-              ditherData[idx] =
-                gyDarks[idx] === 1 || !warmArea ? darkCoolColors[idx] : darkWarmColors[idx];
-            }
-            ditherData[idx] |= alpha;
-          }
-        }
-        if (ditherCtx && ditherImage) {
-          ditherCtx.putImageData(ditherImage, 0, 0);
-          ctx.drawImage(ditherCanvas, 0, 0);
-        }
-      }
-
-      if (t < 1) {
-        frame = requestAnimationFrame(render);
-      }
-    };
-
-    render(start);
-    return () => cancelAnimationFrame(frame);
-  };
+  const header = document.querySelector<HTMLElement>(".site-header");
+  const pixels = document.querySelectorAll<SVGGElement>("#pixels g");
+  const waterGlow = document.querySelector<SVGRectElement>(".forest-water-glow");
+  const glints = document.querySelector<SVGRectElement>(".forest-water-glints");
+  const waterFadeFunc = document.querySelector<SVGFEFuncAElement>("#forest-water-fade-func");
+  const waterGroups = document.querySelectorAll<SVGGElement>(
+    "#forest-water, #forest-water-shadow, #forest-water-highlights",
+  );
+  const reflection = document.querySelector<SVGRadialGradientElement>("#forest-water-sun");
 
   if (brand) {
     syncTheme(root.dataset.theme === "dark" ? "dark" : "light");
 
-    brand.addEventListener("click", () => {
-      if (transitioning) return;
+    brand.addEventListener("click", async () => {
+      if (root.classList.contains("is-theme-transitioning")) return;
       const next = root.dataset.theme === "dark" ? "light" : "dark";
-      const startPhase = orbitPhase;
-      orbitPhase += 1;
-
       const commit = () => {
         syncTheme(next);
         localStorage.setItem("theme", next);
       };
 
-      const canTransition =
-        !reducedMotion.matches &&
-        transitionEl &&
-        canvas &&
-        glowCanvas &&
-        skyEl &&
-        moonEl &&
-        typeof transitionEl.showPopover === "function";
-
-      if (!canTransition) {
+      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
         commit();
         return;
       }
 
-      const layout = getLayout();
-      transitionEl.style.width = `${layout.width}px`;
-      transitionEl.style.height = `${layout.height}px`;
-      transitioning = true;
+      const palette = [
+        "--paper",
+        "--ink",
+        "--forest",
+        "--moss",
+        "--sage",
+        "--mist",
+        "--greeting",
+        "--brand-main",
+        "--brand-cut",
+        "--brand-hi",
+        "--brand-shade",
+        "--pill-bg",
+        "--pill-border",
+        "--pill-color",
+        "--pill-wave",
+        "--pill-hover-bg",
+        "--pill-hover-border",
+        "--pill-playing-bg",
+        "--pill-playing-border",
+        "--preview-bg",
+      ];
+      const style = getComputedStyle(root);
+      const from = palette.map((name) => style.getPropertyValue(name));
+      waterFadeFunc?.setAttribute("intercept", next === "light" ? "1" : "-1.8");
       root.classList.add("is-theme-transitioning");
-      commit();
-
-      const cleanup = () => {
-        transitioning = false;
-        window.clearTimeout(cleanupTimer);
-        root.classList.remove("is-theme-transitioning");
-        if (glowLayer) glowLayer.style.opacity = "";
-        if (sunLayer) sunLayer.style.opacity = "";
-        transitionEl.style.width = "";
-        transitionEl.style.height = "";
-        updateMoonGlowLayer();
-        cancelOverlay?.();
-        cancelOverlay = null;
-        const waterGlow = document.querySelector<SVGRectElement>(".forest-water-glow");
-        if (waterGlow) waterGlow.style.opacity = "0";
-        const waterGlints = document.querySelector<SVGRectElement>(".forest-water-glints");
-        if (waterGlints) waterGlints.style.opacity = "0";
-        const waterFadeFunc = document.querySelector<SVGFEFuncAElement>("#forest-water-fade-func");
-        if (waterFadeFunc) waterFadeFunc.setAttribute("intercept", "0");
-        document
-          .querySelectorAll<SVGGElement>("#forest-water, #forest-water-shadow")
-          .forEach((group) => {
-            group.style.filter = "none";
+      root.classList.toggle("is-moon-setting", next === "light");
+      header?.style.setProperty("--moon-light", next === "light" ? "0.28" : "0");
+      let frame = 0;
+      const transition = document.startViewTransition(() => {
+        commit();
+        const to = palette.map((name) => style.getPropertyValue(name));
+        root.style.setProperty("--theme-mix", "0%");
+        palette.forEach((name, i) => {
+          root.style.setProperty(name, `color-mix(in srgb, ${to[i]} var(--theme-mix), ${from[i]})`);
+        });
+      });
+      try {
+        await transition.ready;
+        const radius = Math.min(Math.max(innerWidth * 0.125, 56), 160);
+        const start = performance.now();
+        const render = (now: number) => {
+          const phase = ease(0, 2800, now - start);
+          const p = next === "dark" ? phase : 1 - phase;
+          const warm =
+            next === "light" && p < 0.4
+              ? Math.sin((Math.PI * p) / 0.8)
+              : Math.sin(Math.PI * ease(0, 0.8, p));
+          const amount = Math.sin(Math.PI * p) ** 3.2;
+          const mix = ease(0, 2240, now - start);
+          root.style.setProperty("--theme-mix", `${mix * 100}%`);
+          const night = next === "dark" ? mix : 1 - mix;
+          const rgb = [17, 22, 34].map((channel) => Math.round(255 + (channel - 255) * night));
+          themeColor?.setAttribute("content", `rgb(${rgb.join(",")})`);
+          const angle = Math.PI * (next === "dark" ? phase : 1 + phase);
+          const dy = radius * Math.cos(angle);
+          header?.style.setProperty("--orbit-x", `${radius * Math.sin(angle)}px`);
+          header?.style.setProperty("--moon-y", `${radius + dy}px`);
+          header?.style.setProperty("--sun-y", `${radius - dy}px`);
+          header?.style.setProperty("--moon-light", String(0.28 * ease(0, 0.4, p)));
+          header?.style.setProperty("--warm", String(warm));
+          const waterFade = next === "light" ? ease(0.5, 1, p) : ease(0, 0.8, p);
+          waterGroups.forEach((group) => (group.style.opacity = waterFade.toFixed(3)));
+          waterFadeFunc?.setAttribute("intercept", (-1.8 + 2.8 * waterFade).toFixed(2));
+          pixels.forEach((group, i) => {
+            const onset = i * 0.04;
+            group.style.opacity = String(0.09 * ease(onset, onset + 0.4, amount));
           });
-        document
-          .querySelectorAll<SVGGElement>(
-            "#forest-water, #forest-water-shadow, #forest-water-highlights",
-          )
-          .forEach((group) => {
-            group.style.opacity = "1";
-          });
-        if (transitionEl.matches(":popover-open")) transitionEl.hidePopover();
-      };
-
-      setOverlayStart(layout, startPhase);
-      transitionEl.showPopover();
-      cancelOverlay = drawOverlay(canvas, glowCanvas, moonEl, layout, startPhase, orbitPhase);
-      cleanupTimer = window.setTimeout(cleanup, DURATION);
+          if (waterGlow) waterGlow.style.opacity = String(warm * 0.05);
+          if (glints) glints.style.opacity = String(warm * 0.85);
+          reflection?.setAttribute("cx", String(160 + 14 * Math.sin(angle)));
+          if (phase < 1) frame = requestAnimationFrame(render);
+        };
+        render(start);
+        await transition.finished;
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === "AbortError")) throw error;
+        await transition.finished;
+      } finally {
+        cancelAnimationFrame(frame);
+        palette.forEach((name) => root.style.removeProperty(name));
+        root.style.removeProperty("--theme-mix");
+        for (const property of ["--orbit-x", "--moon-y", "--sun-y", "--moon-light", "--warm"])
+          header?.style.removeProperty(property);
+        waterGroups.forEach((group) => group.style.removeProperty("opacity"));
+        waterFadeFunc?.setAttribute("intercept", "0");
+        if (waterGlow) waterGlow.style.opacity = "";
+        if (glints) glints.style.opacity = "";
+        pixels.forEach((group) => group.style.removeProperty("opacity"));
+        themeColor?.setAttribute("content", next === "dark" ? "#111622" : "#ffffff");
+        root.classList.remove("is-theme-transitioning", "is-moon-setting");
+      }
     });
   }
 </script>
