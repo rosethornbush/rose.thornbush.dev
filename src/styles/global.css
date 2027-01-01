@@ -390,11 +390,11 @@ button {
   pointer-events: none;
 }
 
-:root.is-theme-transitioning .forest-top__layer {
+:root.is-theme-transitioning :root.is-art-crossfade .forest-top__layer {
   display: none;
 }
 
-:root.is-theme-transitioning .forest-top__img {
+:root.is-art-crossfade .forest-top__img {
   transition: opacity 2240ms cubic-bezier(0.33, 0, 0.67, 1);
 }
 
