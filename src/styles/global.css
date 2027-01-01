@@ -308,6 +308,8 @@ button {
 }
 
 :root.is-theme-transitioning {
+  overflow: hidden;
+  overscroll-behavior: none;
   transition-property:
     --paper, --ink, --forest, --moss, --sage, --mist, --greeting, --brand-main, --brand-cut,
     --brand-hi, --brand-shade, --pill-bg, --pill-border, --pill-color, --pill-wave, --pill-hover-bg,

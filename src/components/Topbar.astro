@@ -353,7 +353,6 @@
     }
 
     const start = performance.now();
-    const startScrollY = window.scrollY;
     let frame = 0;
 
     const render = (now: number) => {
@@ -363,11 +362,8 @@
       const angle = Math.PI * phase;
       const dx = layout.radius * Math.sin(angle);
       const dy = layout.radius * Math.cos(angle);
-      const scrollOffset = window.scrollY - startScrollY;
-      const sunBase = { x: layout.center.x + dx, y: layout.center.y - dy };
-      const moonPosBase = moonAt(layout, phase);
-      const sun = { x: sunBase.x, y: sunBase.y - scrollOffset };
-      const moonPos = { x: moonPosBase.x, y: moonPosBase.y - scrollOffset };
+      const sun = { x: layout.center.x + dx, y: layout.center.y - dy };
+      const moonPos = moonAt(layout, phase);
       const dusk = ease(0.08, 0.78, p);
       const warm =
         startPhase % 2 === 1 && p < 0.4
@@ -394,7 +390,7 @@
 
       glowCtx.save();
       glowCtx.beginPath();
-      glowCtx.rect(0, 0, layout.width, layout.rect.bottom - scrollOffset);
+      glowCtx.rect(0, 0, layout.width, layout.rect.bottom);
       glowCtx.clip();
 
       glowCtx.globalAlpha = warm * 0.85;
@@ -402,12 +398,12 @@
       glowCtx.fillRect(0, 0, layout.width, layout.height);
 
       if (sunLayer && glowBounds) {
-        sunLayer.style.backgroundPosition = `${sunBase.x - glowBounds.left - glowRadius.x}px ${sunBase.y - glowBounds.top - glowRadius.y}px`;
+        sunLayer.style.backgroundPosition = `${sun.x - glowBounds.left - glowRadius.x}px ${sun.y - glowBounds.top - glowRadius.y}px`;
         sunLayer.style.opacity = String(warm);
       }
 
       if (glowLayer && glowBounds) {
-        glowLayer.style.backgroundPosition = `${moonPosBase.x - glowBounds.left - glowRadius.x}px ${moonPosBase.y - glowBounds.top - glowRadius.y}px`;
+        glowLayer.style.backgroundPosition = `${moonPos.x - glowBounds.left - glowRadius.x}px ${moonPos.y - glowBounds.top - glowRadius.y}px`;
         glowLayer.style.opacity = String(0.28 * ease(0, 0.4, p));
       }
       glowCtx.globalAlpha = ease(0, 0.09, p);
@@ -437,7 +433,7 @@
         if ("letterSpacing" in glowCtx) glowCtx.letterSpacing = greetingDraw.letterSpacing;
         glowCtx.textAlign = "center";
         glowCtx.textBaseline = "alphabetic";
-        glowCtx.fillText(greetingDraw.text, greetingDraw.cx, greetingDraw.baseline - scrollOffset);
+        glowCtx.fillText(greetingDraw.text, greetingDraw.cx, greetingDraw.baseline);
         if ("letterSpacing" in glowCtx) glowCtx.letterSpacing = "0px";
         glowCtx.globalCompositeOperation = "source-over";
       }
@@ -448,7 +444,7 @@
         glowCtx.drawImage(
           forestMaskCanvas,
           layout.rect.left,
-          layout.rect.top - scrollOffset,
+          layout.rect.top,
           layout.rect.width,
           layout.rect.height,
         );
