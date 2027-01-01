@@ -295,24 +295,6 @@
     const glowRadius = glowSize();
     const glowBounds = glowLayer?.getBoundingClientRect();
 
-    const reflectionRadius = Math.max(24, 85 * (layout.rect.width / 1280));
-    const reflection = ctx.createRadialGradient(
-      layout.center.x / cell,
-      layout.center.y / cell,
-      0,
-      layout.center.x / cell,
-      layout.center.y / cell,
-      reflectionRadius / cell,
-    );
-    reflection.addColorStop(0, "#111622");
-    reflection.addColorStop(1, "#11162200");
-    const reflectionRect: [number, number, number, number] = [
-      (layout.center.x - reflectionRadius * 1.2) / cell,
-      (layout.center.y - reflectionRadius * 1.1) / cell,
-      (reflectionRadius * 2.4) / cell,
-      (reflectionRadius * 2.2) / cell,
-    ];
-
     const ditherCanvas = document.createElement("canvas");
     ditherCanvas.width = cols;
     ditherCanvas.height = rows;
@@ -385,7 +367,6 @@
         startPhase % 2 === 1 && p < 0.4
           ? Math.sin((Math.PI * p) / 0.8)
           : Math.sin(Math.PI * ease(0, 0.8, p));
-      const rise = ease(0.45, 0.98, p);
       const amount = Math.sin(Math.PI * p) ** 3.2;
       const waterFade = startPhase % 2 === 1 ? ease(0.5, 1, p) : ease(0, 0.8, p);
       for (const group of waterGroups) group.style.opacity = waterFade.toFixed(3);
@@ -468,11 +449,6 @@
         glowCtx.globalCompositeOperation = "source-over";
       }
       glowCtx.restore();
-
-      ctx.globalAlpha = 0.65 * (1 - rise) * dusk * dusk;
-      ctx.fillStyle = reflection;
-      ctx.fillRect(...reflectionRect);
-      ctx.globalAlpha = 1;
 
       if (p > 0 && p < 1) {
         for (let group = 1; group <= 16; group++) {
