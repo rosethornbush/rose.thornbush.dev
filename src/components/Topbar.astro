@@ -47,7 +47,7 @@
   forestMaskCanvas.width = 320;
   forestMaskCanvas.height = 80;
   const glowLayer = document.querySelector<HTMLElement>(".forest-moon-glow");
-  const ridgeRows = new Uint8Array(320);
+  const WATERLINE = 47;
   let forestMaskReady = false;
   forestMaskImage
     .decode()
@@ -56,37 +56,21 @@
       if (!maskCtx) return;
       maskCtx.drawImage(forestMaskImage, 0, 0, 320, 80);
       const source = maskCtx.getImageData(0, 0, 320, 80);
-      maskCtx.clearRect(0, 0, 320, 80);
-      for (let x = 0; x < 320; x++) {
-        let ridge = 80;
-        const approx = Math.floor(RIDGE[Math.min(RIDGE.length - 1, Math.floor(x / 4))]);
-        const startY = Math.max(0, approx - 6);
-        for (let y = startY; y < 76; y++) {
-          const a = source.data[(y * 320 + x) * 4 + 3];
-          const below = source.data[((y + 1) * 320 + x) * 4 + 3];
-          if (a > 0 && below > 0) {
-            ridge = y;
-            break;
-          }
+      const output = maskCtx.createImageData(320, 80);
+      for (let y = 0; y < 80; y++) {
+        for (let x = 0; x < 320; x++) {
+          const i = (y * 320 + x) * 4;
+          const opaque = source.data[i + 3] > 0 || y >= WATERLINE;
+          if (opaque) output.data[i + 3] = 255;
         }
-        ridgeRows[x] = ridge;
-        maskCtx.fillRect(x, ridge, 1, 80 - ridge);
       }
+      maskCtx.putImageData(output, 0, 0);
       forestMaskReady = true;
       updateMoonGlowLayer();
     })
     .catch(() => {});
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const DURATION = 2800;
-  // Treeline silhouette in 320x80 art coordinates; clips the sun and moon behind the ridge.
-  const RIDGE = [
-    3.75, 1.75, 0, 0, 0.75, 2.75, 5.75, 7.75, 8.75, 10.75, 13.75, 14.75, 16.75, 18.75, 21.75, 20.75,
-    26.75, 27.75, 26.75, 24.75, 21.75, 18.75, 14.75, 13.75, 12.75, 11.75, 14.75, 15.75, 16.75,
-    19.75, 20.75, 21.75, 21.75, 22.75, 24.75, 25.75, 28.75, 30.75, 31.75, 32.75, 32.75, 32.75,
-    30.75, 26.75, 23.75, 21.75, 19.75, 20.75, 21.75, 21.75, 21.75, 22.75, 21.75, 19.75, 13.75,
-    15.75, 13.75, 16.75, 17.75, 8.75, 17.75, 16.75, 16.75, 15.75, 14.75, 13.75, 14.75, 16.75, 14.75,
-    16.75, 16.75, 13.75, 9.75, 9.75, 3.75, 5.75, 1.75, 2.75, 1.75, 0,
-  ];
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const hash = (x: number, y: number) => {
     const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -124,17 +108,10 @@
       sunLayer.style.backgroundImage =
         "radial-gradient(ellipse closest-side, #ffdf9f 12px, #fc9464ac 32%, #f07a6900)";
     glowLayer.style.backgroundPosition = `${cx - radius.x}px ${cy - radius.y}px`;
-    const edge = ["100% 0", "0 0"];
-    for (let x = 0; x < ridgeRows.length; x++) {
-      const y = rect.top - header.top + (ridgeRows[x] * rect.height) / 80;
-      if (ridgeRows[x] !== ridgeRows[x - 1])
-        edge.push(`${rect.left - header.left + (x * rect.width) / 320}px ${y}px`);
-      if (ridgeRows[x] !== ridgeRows[x + 1])
-        edge.push(`${rect.left - header.left + ((x + 1) * rect.width) / 320}px ${y}px`);
-    }
+    const waterlineY = rect.top - header.top + (WATERLINE / 80) * rect.height;
     for (const layer of [glowLayer, sunLayer]) {
       if (!layer) continue;
-      layer.style.clipPath = `polygon(${edge.join(",")})`;
+      layer.style.clipPath = `inset(0 0 calc(100% - ${waterlineY.toFixed(1)}px) 0)`;
       layer.style.backgroundSize = `${2 * radius.x}px ${2 * radius.y}px`;
       layer.style.maskImage = grainMask;
     }
@@ -182,19 +159,6 @@
     return { width, height, rect, moonHome, radius, center };
   };
 
-  const clipPoints = (layout: ReturnType<typeof getLayout>) => {
-    const points: Array<[number, number]> = [
-      [layout.rect.left, layout.rect.top],
-      [layout.rect.right, layout.rect.top],
-    ];
-    for (let i = RIDGE.length - 1; i >= 0; i--) {
-      const x = layout.rect.left + ((i * 4 + 2) / 320) * layout.rect.width;
-      const y = layout.rect.top + (RIDGE[i] / 80) * layout.rect.height;
-      points.push([x, y]);
-    }
-    return points;
-  };
-
   const moonAt = (layout: ReturnType<typeof getLayout>, phase: number) => {
     const angle = Math.PI * phase;
     return {
@@ -203,11 +167,7 @@
     };
   };
 
-  const setOverlayStart = (
-    layout: ReturnType<typeof getLayout>,
-    polygon: Array<[number, number]>,
-    startPhase: number,
-  ) => {
+  const setOverlayStart = (layout: ReturnType<typeof getLayout>, startPhase: number) => {
     const moonWidth = layout.rect.width * (24 / 320);
     const moonHeight = layout.rect.height * (22 / 80);
     const moonPos = moonAt(layout, startPhase);
@@ -221,7 +181,6 @@
     glowTarget: HTMLCanvasElement,
     moon: HTMLDivElement,
     layout: ReturnType<typeof getLayout>,
-    polygon: Array<[number, number]>,
     startPhase: number,
     endPhase: number,
   ) => {
@@ -239,11 +198,6 @@
 
     const moonWidth = layout.rect.width * (24 / 320);
     const moonHeight = layout.rect.height * (22 / 80);
-    const glowPolygon: Array<[number, number]> = [
-      [layout.rect.left, 0],
-      [layout.rect.right, 0],
-      ...polygon.slice(2),
-    ];
     const waterGlowEl = document.querySelector<SVGRectElement>(".forest-water-glow");
     const waterGlintsEl = document.querySelector<SVGRectElement>(".forest-water-glints");
     const waterSunGradient = document.querySelector<SVGRadialGradientElement>("#forest-water-sun");
@@ -525,7 +479,6 @@
       }
 
       const layout = getLayout();
-      const polygon = clipPoints(layout);
       transitioning = true;
       root.classList.add("is-theme-transitioning");
       commit();
@@ -560,17 +513,9 @@
         if (transitionEl.matches(":popover-open")) transitionEl.hidePopover();
       };
 
-      setOverlayStart(layout, polygon, startPhase);
+      setOverlayStart(layout, startPhase);
       transitionEl.showPopover();
-      cancelOverlay = drawOverlay(
-        canvas,
-        glowCanvas,
-        moonEl,
-        layout,
-        polygon,
-        startPhase,
-        orbitPhase,
-      );
+      cancelOverlay = drawOverlay(canvas, glowCanvas, moonEl, layout, startPhase, orbitPhase);
       cleanupTimer = window.setTimeout(cleanup, DURATION);
     });
   }
