@@ -9,12 +9,16 @@
     <mask id="forest-water-mask" style="mask-type: alpha">
       <use href="#forest-water" />
     </mask>
-    <filter id="forest-water-soft" x="-10%" y="-10%" width="120%" height="120%">
-      <feGaussianBlur stdDeviation="1.2" />
+    <filter id="forest-water-glint-filter" color-interpolation-filters="sRGB">
+      <feColorMatrix type="luminanceToAlpha" />
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="3" intercept="-1.2" />
+      </feComponentTransfer>
     </filter>
-    <mask id="forest-water-glint-mask" style="mask-type: alpha">
-      <g filter="url(#forest-water-soft)">
+    <mask id="forest-water-glint-mask" maskUnits="userSpaceOnUse" x="0" y="47" width="320" height="36" style="mask-type: alpha">
+      <g filter="url(#forest-water-glint-filter)">
         <use href="#forest-water" />
+        <use href="#forest-water-highlights" />
       </g>
     </mask>
   </defs>

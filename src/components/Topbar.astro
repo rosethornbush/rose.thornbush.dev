@@ -288,8 +288,8 @@
       const amount = Math.sin(Math.PI * p) ** 1.6;
       const waterFade = ease(0, 0.8, p);
       for (const group of waterGroups) group.style.opacity = waterFade.toFixed(3);
-      if (waterGlowEl) waterGlowEl.style.opacity = (warm * 0.14).toFixed(3);
-      if (waterGlintsEl) waterGlintsEl.style.opacity = (warm * 0.6).toFixed(3);
+      if (waterGlowEl) waterGlowEl.style.opacity = (warm * 0.1).toFixed(3);
+      if (waterGlintsEl) waterGlintsEl.style.opacity = warm.toFixed(3);
       if (waterSunGradient) {
         const sunArtX = ((sun.x - layout.rect.left) / layout.rect.width) * 320;
         waterSunGradient.setAttribute("cx", sunArtX.toFixed(1));
