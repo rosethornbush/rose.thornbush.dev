@@ -298,6 +298,8 @@ button {
 }
 
 .theme-transition__moon svg {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
@@ -387,10 +389,31 @@ button {
 }
 
 .forest-top .forest-moon svg {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
+}
+
+.forest-moon-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  opacity: 0;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .forest-moon-glow {
+  opacity: 0.4;
+}
+
+:root.is-theme-transitioning .forest-moon-glow {
+  opacity: 0;
 }
 
 :root[data-theme="dark"] .forest-moon {

@@ -33,6 +33,7 @@
   const glowCanvas = transitionEl?.querySelector<HTMLCanvasElement>(".theme-transition__glow");
   const skyEl = transitionEl?.querySelector<HTMLDivElement>(".theme-transition__sky");
   const moonEl = transitionEl?.querySelector<HTMLDivElement>(".theme-transition__moon");
+  const moonSvg = moonEl?.querySelector("svg");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const DURATION = 2300;
   // Treeline silhouette in 320x80 art coordinates; clips the sun and moon behind the ridge.
@@ -45,6 +46,30 @@
     16.75, 16.75, 13.75, 9.75, 9.75, 3.75, 5.75, 1.75, 2.75, 1.75, 0,
   ];
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const updateMoonGlowLayer = () => {
+    const glowLayer = document.querySelector<HTMLElement>(".forest-moon-glow");
+    const topEl = document.querySelector<HTMLElement>(".forest-top");
+    if (!glowLayer || !topEl) return;
+    const rect = topEl.getBoundingClientRect();
+    const top = rect.top + window.scrollY;
+    const height = rect.bottom + window.scrollY;
+    const radius = Math.max(240, 480 * (rect.width / 1280));
+    const cx = (163 / 320) * rect.width;
+    const cy = top + (19 / 80) * rect.height;
+    const points: Array<[number, number]> = [
+      [0, 0],
+      [rect.width, 0],
+    ];
+    for (let i = RIDGE.length - 1; i >= 0; i--) {
+      points.push([((i * 4 + 2) / 320) * rect.width, top + (RIDGE[i] / 80) * rect.height]);
+    }
+    glowLayer.style.top = `${-top}px`;
+    glowLayer.style.height = `${height}px`;
+    glowLayer.style.clipPath = `polygon(${points.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(", ")})`;
+    glowLayer.style.backgroundImage = `radial-gradient(circle ${radius.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px, #daecff 0%, #abc7edac 32%, #abc7ed00 100%)`;
+  };
+  updateMoonGlowLayer();
+  window.addEventListener("resize", updateMoonGlowLayer);
   let orbitPhase = root.dataset.theme === "dark" ? 1 : 0;
   let transitioning = false;
   let cancelOverlay: (() => void) | null = null;
@@ -116,7 +141,6 @@
     polygon: Array<[number, number]>,
     startPhase: number,
   ) => {
-    skyEl!.style.clipPath = `polygon(${polygon.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(", ")})`;
     const moonWidth = layout.rect.width * (24 / 320);
     const moonHeight = layout.rect.height * (22 / 80);
     const moonPos = moonAt(layout, startPhase);
@@ -333,6 +357,22 @@
       glowCtx.fillRect(0, 0, layout.width, layout.height);
       glowCtx.globalAlpha = 1;
 
+      const moonGlow = glowCtx.createRadialGradient(
+        moonPos.x,
+        moonPos.y,
+        12,
+        moonPos.x,
+        moonPos.y,
+        glowRadius,
+      );
+      moonGlow.addColorStop(0, "#daecff");
+      moonGlow.addColorStop(0.32, "#abc7edac");
+      moonGlow.addColorStop(1, "#abc7ed00");
+      glowCtx.globalAlpha = 0.4;
+      glowCtx.fillStyle = moonGlow;
+      glowCtx.fillRect(0, 0, layout.width, layout.height);
+      glowCtx.globalAlpha = 1;
+
       if (greetingDraw) {
         glowCtx.globalCompositeOperation = "destination-out";
         glowCtx.fillStyle = "#000";
@@ -401,6 +441,11 @@
         }
       }
 
+      if (moonSvg) {
+        const left = moonPos.x - moonWidth / 2;
+        const top = moonPos.y - moonHeight / 2;
+        moonSvg.style.clipPath = `polygon(${polygon.map(([x, y]) => `${(x - left).toFixed(1)}px ${(y - top).toFixed(1)}px`).join(", ")})`;
+      }
       moon.style.transform = `translate3d(${(moonPos.x - moonWidth / 2).toFixed(2)}px, ${(moonPos.y - moonHeight / 2).toFixed(2)}px, 0)`;
 
       if (t < 1) {
