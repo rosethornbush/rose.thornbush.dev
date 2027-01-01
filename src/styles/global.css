@@ -413,6 +413,22 @@ button {
   z-index: 1;
 }
 
+#forest-stars {
+  opacity: 0;
+}
+
+:root[data-theme="dark"] #forest-stars {
+  opacity: 1;
+}
+
+:root.is-theme-transitioning #forest-stars {
+  transition: opacity 560ms ease-in-out;
+}
+
+:root.is-theme-transitioning[data-theme="dark"] #forest-stars {
+  transition-delay: 1680ms;
+}
+
 :root[data-theme="dark"] .forest-moon-glow {
   opacity: 0.28;
 }
