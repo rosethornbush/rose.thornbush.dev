@@ -312,7 +312,7 @@ button {
     --paper, --ink, --forest, --moss, --sage, --mist, --greeting, --brand-main, --brand-cut,
     --brand-hi, --brand-shade, --pill-bg, --pill-border, --pill-color, --pill-wave, --pill-hover-bg,
     --pill-hover-border, --pill-playing-bg, --pill-playing-border, --preview-bg;
-  transition-duration: 1840ms;
+  transition-duration: 2240ms;
   transition-timing-function: cubic-bezier(0.33, 0, 0.67, 1);
 }
 
@@ -320,7 +320,7 @@ button {
 :root.is-theme-transitioning .forest-bottom__art,
 :root.is-theme-transitioning .forest-flowers {
   transition-property: opacity;
-  transition-duration: 1840ms;
+  transition-duration: 2240ms;
   transition-timing-function: cubic-bezier(0.33, 0, 0.67, 1);
 }
 
