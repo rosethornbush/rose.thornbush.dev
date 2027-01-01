@@ -69,7 +69,6 @@
     updateMoonGlowLayer();
   };
   forestMaskImage.addEventListener("load", buildForestMask);
-  if (forestMaskImage.complete && forestMaskImage.naturalWidth) buildForestMask();
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const DURATION = 2800;
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -122,6 +121,7 @@
     }
   };
   updateMoonGlowLayer();
+  if (forestMaskImage.complete && forestMaskImage.naturalWidth) buildForestMask();
   window.addEventListener("resize", updateMoonGlowLayer);
   window.addEventListener("load", updateMoonGlowLayer);
   let orbitPhase = root.dataset.theme === "dark" ? 1 : 0;
