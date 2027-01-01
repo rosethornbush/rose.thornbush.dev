@@ -154,6 +154,7 @@
       ...polygon.slice(2),
     ];
     const waterGlowEl = document.querySelector<SVGRectElement>(".forest-water-glow");
+    const darkLayer = document.querySelector<HTMLElement>(".forest-top__layer--dark");
 
     const start = performance.now();
     let frame = 0;
@@ -171,7 +172,11 @@
       const warm = Math.sin(Math.PI * ease(0, 0.8, p));
       const rise = ease(0.45, 0.98, p);
       const amount = Math.sin(Math.PI * p) ** 1.6;
-      if (waterGlowEl) waterGlowEl.style.opacity = (warm * 0.9).toFixed(3);
+      if (waterGlowEl) {
+        const layerOpacity = darkLayer ? Number(getComputedStyle(darkLayer).opacity) : 1;
+        waterGlowEl.style.opacity =
+          layerOpacity > 0.001 ? Math.min(1, (warm * 0.9) / layerOpacity).toFixed(3) : "1";
+      }
 
       ctx.clearRect(0, 0, cols, rows);
       glowCtx.clearRect(0, 0, layout.width, layout.height);
