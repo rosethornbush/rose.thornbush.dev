@@ -45,9 +45,37 @@
     16.75, 16.75, 13.75, 9.75, 9.75, 3.75, 5.75, 1.75, 2.75, 1.75, 0,
   ];
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  // Water rows in 320x80 art coordinates: [row, startX, width].
+  const WATER = [
+    [47, 151, 8],
+    [48, 152, 8],
+    [49, 154, 8],
+    [50, 154, 10],
+    [51, 155, 12],
+    [52, 156, 14],
+    [53, 156, 18],
+    [54, 156, 22],
+    [55, 156, 26],
+    [56, 155, 32],
+    [57, 152, 40],
+    [58, 150, 46],
+    [59, 145, 56],
+    [60, 141, 64],
+    [61, 135, 74],
+    [62, 128, 86],
+    [63, 120, 98],
+    [64, 111, 112],
+    [65, 102, 126],
+    [66, 93, 140],
+    [67, 83, 156],
+    [68, 72, 174],
+    [69, 61, 192],
+    [70, 50, 212],
+  ];
   let orbitPhase = root.dataset.theme === "dark" ? 1 : 0;
   let transitioning = false;
   let cancelOverlay: (() => void) | null = null;
+  let cleanupTimer = 0;
 
   const syncTheme = (theme: "light" | "dark") => {
     root.dataset.theme = theme;
@@ -227,6 +255,30 @@
       }
       glowCtx.restore();
 
+      if (warm > 0.001) {
+        const rowHeight = layout.rect.height / 80;
+        glowCtx.save();
+        glowCtx.beginPath();
+        for (const [row, start, width] of WATER) {
+          glowCtx.rect(
+            layout.rect.left + (start / 320) * layout.rect.width,
+            layout.rect.top + row * rowHeight,
+            (width / 320) * layout.rect.width,
+            rowHeight + 0.5,
+          );
+        }
+        glowCtx.clip();
+        const waterGlow = glowCtx.createRadialGradient(sun.x, sun.y, 8, sun.x, sun.y, glowRadius);
+        waterGlow.addColorStop(0, "#fff1cf");
+        waterGlow.addColorStop(0.35, "#ffb986");
+        waterGlow.addColorStop(1, "#d76651");
+        glowCtx.globalAlpha = warm * 0.85;
+        glowCtx.fillStyle = waterGlow;
+        glowCtx.fillRect(0, 0, layout.width, layout.height);
+        glowCtx.globalAlpha = 1;
+        glowCtx.restore();
+      }
+
       ctx.save();
       ctx.beginPath();
       polygon.forEach(([x, y], index) => {
@@ -319,7 +371,7 @@
       }
     };
 
-    frame = requestAnimationFrame(render);
+    render(start);
     return () => cancelAnimationFrame(frame);
   };
 
@@ -339,7 +391,6 @@
 
       const canTransition =
         !reducedMotion.matches &&
-        typeof document.startViewTransition === "function" &&
         transitionEl &&
         canvas &&
         glowCanvas &&
@@ -356,39 +407,29 @@
       const polygon = clipPoints(layout);
       transitioning = true;
       root.classList.add("is-theme-transitioning");
-      setOverlayStart(layout, polygon, startPhase);
-      transitionEl.showPopover();
-      const transition = document.startViewTransition(() => {
-        commit();
-        transitionEl.hidePopover();
-        transitionEl.showPopover();
-      });
+      commit();
 
       const cleanup = () => {
         transitioning = false;
+        window.clearTimeout(cleanupTimer);
         root.classList.remove("is-theme-transitioning");
         cancelOverlay?.();
         cancelOverlay = null;
         if (transitionEl.matches(":popover-open")) transitionEl.hidePopover();
       };
 
-      transition.ready.then(
-        () => {
-          if (transitioning) {
-            cancelOverlay = drawOverlay(
-              canvas,
-              glowCanvas,
-              moonEl,
-              layout,
-              polygon,
-              startPhase,
-              orbitPhase,
-            );
-          }
-        },
-        () => {},
+      setOverlayStart(layout, polygon, startPhase);
+      transitionEl.showPopover();
+      cancelOverlay = drawOverlay(
+        canvas,
+        glowCanvas,
+        moonEl,
+        layout,
+        polygon,
+        startPhase,
+        orbitPhase,
       );
-      transition.finished.then(cleanup, cleanup);
+      cleanupTimer = window.setTimeout(cleanup, DURATION);
     });
   }
 </script>
