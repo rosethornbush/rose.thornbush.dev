@@ -38,7 +38,9 @@
   const moonEl = transitionEl?.querySelector<HTMLDivElement>(".theme-transition__moon");
   const moonSvg = moonEl?.querySelector("svg");
   const moonImage = new Image();
-  moonImage.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(moonDarkSvg)}`;
+  moonImage.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+    moonDarkSvg.replace("<svg ", '<svg width="24" height="22" '),
+  )}`;
   const forestMaskImage = new Image();
   forestMaskImage.src = topDarkSvgUrl;
   const forestMaskCanvas = document.createElement("canvas");
