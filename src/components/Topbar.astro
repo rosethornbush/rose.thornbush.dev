@@ -115,12 +115,9 @@
     if (!glowLayer || !headerEl || !topEl) return;
     const header = headerEl.getBoundingClientRect();
     const rect = topEl.getBoundingClientRect();
-    const fixed = root.classList.contains("is-theme-transitioning");
-    const originX = fixed ? 0 : header.left;
-    const originY = fixed ? 0 : header.top;
     const radius = glowSize();
-    const cx = rect.left - originX + (163 / 320) * rect.width;
-    const cy = rect.top - originY + (19 / 80) * rect.height;
+    const cx = rect.left - header.left + (163 / 320) * rect.width;
+    const cy = rect.top - header.top + (19 / 80) * rect.height;
     glowLayer.style.backgroundImage =
       "radial-gradient(ellipse closest-side, #daecff, #abc7edac 32%, #abc7ed00)";
     if (sunLayer)
@@ -129,11 +126,11 @@
     glowLayer.style.backgroundPosition = `${cx - radius.x}px ${cy - radius.y}px`;
     const edge = ["100% 0", "0 0"];
     for (let x = 0; x < ridgeRows.length; x++) {
-      const y = rect.top - originY + (ridgeRows[x] * rect.height) / 80;
+      const y = rect.top - header.top + (ridgeRows[x] * rect.height) / 80;
       if (ridgeRows[x] !== ridgeRows[x - 1])
-        edge.push(`${rect.left - originX + (x * rect.width) / 320}px ${y}px`);
+        edge.push(`${rect.left - header.left + (x * rect.width) / 320}px ${y}px`);
       if (ridgeRows[x] !== ridgeRows[x + 1])
-        edge.push(`${rect.left - originX + ((x + 1) * rect.width) / 320}px ${y}px`);
+        edge.push(`${rect.left - header.left + ((x + 1) * rect.width) / 320}px ${y}px`);
     }
     for (const layer of [glowLayer, sunLayer]) {
       if (!layer) continue;
@@ -531,7 +528,6 @@
       const polygon = clipPoints(layout);
       transitioning = true;
       root.classList.add("is-theme-transitioning");
-      updateMoonGlowLayer();
       commit();
 
       const cleanup = () => {

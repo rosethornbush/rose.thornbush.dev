@@ -308,6 +308,8 @@ button {
 }
 
 :root.is-theme-transitioning {
+  overflow: hidden;
+  overscroll-behavior: none;
   transition-property:
     --paper, --ink, --forest, --moss, --sage, --mist, --greeting, --brand-main, --brand-cut,
     --brand-hi, --brand-shade, --pill-bg, --pill-border, --pill-color, --pill-wave, --pill-hover-bg,
@@ -448,12 +450,6 @@ button {
 
 :root.is-theme-transitioning .forest-moon {
   display: none;
-}
-
-:root.is-theme-transitioning .forest-moon-glow,
-:root.is-theme-transitioning .forest-sun-glow {
-  position: fixed;
-  inset: 0;
 }
 
 .forest-top__layer--dark,
