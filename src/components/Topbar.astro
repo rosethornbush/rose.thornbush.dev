@@ -145,6 +145,17 @@
 
       ctx.clearRect(0, 0, cols, rows);
 
+      const sx = sun.x / cell;
+      const sy = sun.y / cell;
+      ctx.save();
+      ctx.beginPath();
+      polygon.forEach(([x, y], index) => {
+        if (index === 0) ctx.moveTo(x / cell, y / cell);
+        else ctx.lineTo(x / cell, y / cell);
+      });
+      ctx.closePath();
+      ctx.clip();
+
       const glowTop = layout.rect.top - layout.rect.height * 0.8;
       const glowBottom = layout.rect.bottom + layout.rect.height * 0.05;
       const glow = ctx.createLinearGradient(0, glowTop / cell, 0, glowBottom / cell);
@@ -157,8 +168,6 @@
       ctx.fillRect(0, Math.max(0, glowTop / cell), cols, (glowBottom - glowTop) / cell);
       ctx.globalAlpha = 1;
 
-      const sx = sun.x / cell;
-      const sy = sun.y / cell;
       const glowRadius = Math.max(200, 360 * (layout.width / 1280));
       const sunGlow = ctx.createRadialGradient(sx, sy, 12 / cell, sx, sy, glowRadius / cell);
       sunGlow.addColorStop(0, "#ffdf9f");
@@ -167,16 +176,6 @@
       ctx.globalAlpha = warm;
       ctx.fillStyle = sunGlow;
       ctx.fillRect(0, 0, cols, rows);
-      ctx.globalAlpha = 1;
-
-      ctx.save();
-      ctx.beginPath();
-      polygon.forEach(([x, y], index) => {
-        if (index === 0) ctx.moveTo(x / cell, y / cell);
-        else ctx.lineTo(x / cell, y / cell);
-      });
-      ctx.closePath();
-      ctx.clip();
       ctx.globalAlpha = ease(0, 0.09, p);
       const sunX = Math.round(sx);
       const sunY = Math.round(sy);
@@ -207,15 +206,6 @@
         (reflectionRadius * 2.4) / cell,
         (reflectionRadius * 2.2) / cell,
       );
-      ctx.globalAlpha = 1;
-
-      const wash = ctx.createLinearGradient(0, 0, 0, rows);
-      wash.addColorStop(0, "#ffb986");
-      wash.addColorStop(0.5, "#d76651");
-      wash.addColorStop(1, "#607fa8");
-      ctx.globalAlpha = warm * 0.08;
-      ctx.fillStyle = wash;
-      ctx.fillRect(0, 0, cols, rows);
       ctx.globalAlpha = 1;
 
       if (p > 0 && p < 1) {
