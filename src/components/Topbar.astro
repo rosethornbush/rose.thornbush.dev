@@ -98,24 +98,30 @@
   for (let y = 0; y < 64; y++) {
     for (let x = 0; x < 64; x++) {
       const noise = (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16 + hash(x, y) - 1;
-      grainCtx.globalAlpha = Math.max(0, noise) * 0.55;
+      grainCtx.globalAlpha = Math.max(0, noise) * 0.68;
       grainCtx.fillRect(x * 4, y * 4, 4, 4);
     }
   }
   const grainMask = `url(${grain.toDataURL()})`;
+  const glowSize = () => {
+    const y = Math.max(240, window.innerWidth * 0.375);
+    return { x: y * 1.55, y };
+  };
   const updateMoonGlowLayer = () => {
     const headerEl = document.querySelector<HTMLElement>(".site-header");
     const topEl = document.querySelector<HTMLElement>(".forest-top");
     if (!glowLayer || !headerEl || !topEl) return;
     const header = headerEl.getBoundingClientRect();
     const rect = topEl.getBoundingClientRect();
-    const radius = Math.max(240, 480 * (window.innerWidth / 1280));
+    const radius = glowSize();
     const cx = rect.left - header.left + (163 / 320) * rect.width;
     const cy = rect.top - header.top + (19 / 80) * rect.height;
-    glowLayer.style.backgroundImage = `radial-gradient(circle ${radius}px, #daecff, #abc7edac 32%, #abc7ed00)`;
+    glowLayer.style.backgroundImage =
+      "radial-gradient(ellipse closest-side, #daecff, #abc7edac 32%, #abc7ed00)";
     if (sunLayer)
-      sunLayer.style.backgroundImage = `radial-gradient(circle ${radius}px, #ffdf9f 12px, #fc9464ac 32%, #f07a6900)`;
-    glowLayer.style.backgroundPosition = `${cx - radius}px ${cy - radius}px`;
+      sunLayer.style.backgroundImage =
+        "radial-gradient(ellipse closest-side, #ffdf9f 12px, #fc9464ac 32%, #f07a6900)";
+    glowLayer.style.backgroundPosition = `${cx - radius.x}px ${cy - radius.y}px`;
     const edge = ["100% 0", "0 0"];
     for (let x = 0; x < ridgeRows.length; x++) {
       const y = rect.top - header.top + (ridgeRows[x] * rect.height) / 80;
@@ -127,7 +133,7 @@
     for (const layer of [glowLayer, sunLayer]) {
       if (!layer) continue;
       layer.style.clipPath = `polygon(${edge.join(",")})`;
-      layer.style.backgroundSize = `${2 * radius}px ${2 * radius}px`;
+      layer.style.backgroundSize = `${2 * radius.x}px ${2 * radius.y}px`;
       layer.style.maskImage = grainMask;
     }
   };
@@ -286,7 +292,7 @@
     glow.addColorStop(0.44, "#ac566c66");
     glow.addColorStop(0.73, "#ff955999");
     glow.addColorStop(1, "#c1677300");
-    const glowRadius = Math.max(240, 480 * (layout.width / 1280));
+    const glowRadius = glowSize();
     const glowBounds = glowLayer?.getBoundingClientRect();
 
     const reflectionRadius = Math.max(24, 85 * (layout.rect.width / 1280));
@@ -409,12 +415,12 @@
       glowCtx.fillRect(0, 0, layout.width, layout.height);
 
       if (sunLayer && glowBounds) {
-        sunLayer.style.backgroundPosition = `${sun.x - glowBounds.left - glowRadius}px ${sun.y - glowBounds.top - glowRadius}px`;
+        sunLayer.style.backgroundPosition = `${sun.x - glowBounds.left - glowRadius.x}px ${sun.y - glowBounds.top - glowRadius.y}px`;
         sunLayer.style.opacity = String(warm);
       }
 
       if (glowLayer && glowBounds) {
-        glowLayer.style.backgroundPosition = `${moonPos.x - glowBounds.left - glowRadius}px ${moonPos.y - glowBounds.top - glowRadius}px`;
+        glowLayer.style.backgroundPosition = `${moonPos.x - glowBounds.left - glowRadius.x}px ${moonPos.y - glowBounds.top - glowRadius.y}px`;
         glowLayer.style.opacity = String(0.28 * ease(0, 0.4, p));
       }
       glowCtx.globalAlpha = ease(0, 0.09, p);
