@@ -1,6 +1,7 @@
 ---
 import topSvg from "../assets/forest-top.svg?raw";
 import topDarkSvg from "../assets/forest-top-dark.svg?raw";
+import moonSvg from "../assets/moon-dark.svg?raw";
 ---
 
 <div class="forest-top" aria-hidden="true">
@@ -9,6 +10,9 @@ import topDarkSvg from "../assets/forest-top-dark.svg?raw";
   </div>
   <div class="forest-top__layer forest-top__layer--dark">
     <Fragment set:html={topDarkSvg} />
+  </div>
+  <div class="forest-moon">
+    <Fragment set:html={moonSvg} />
   </div>
 </div>
 

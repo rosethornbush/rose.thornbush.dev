@@ -133,6 +133,88 @@ button {
   transition-duration: 320ms;
 }
 
+.theme-transition {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.theme-transition__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.theme-transition__sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.theme-transition__moon {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  line-height: 0;
+  will-change: transform;
+}
+
+.theme-transition__moon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 2300ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+::view-transition-old(root) {
+  animation-name: theme-fade-out;
+}
+
+::view-transition-new(root) {
+  animation-name: theme-fade-in;
+}
+
+@keyframes theme-fade-out {
+  0%,
+  8% {
+    opacity: 1;
+  }
+
+  78%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes theme-fade-in {
+  0%,
+  8% {
+    opacity: 0;
+  }
+
+  78%,
+  100% {
+    opacity: 1;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   html {
     scrollbar-width: none;
@@ -178,12 +260,39 @@ button {
 }
 
 .forest-top {
+  position: relative;
   display: grid;
   margin-top: 8px;
 }
 
 .forest-top__layer {
   grid-area: 1 / 1;
+}
+
+.forest-moon {
+  position: absolute;
+  top: 10%;
+  left: 47.1875%;
+  display: none;
+  width: 7.5%;
+  height: 27.5%;
+  line-height: 0;
+  pointer-events: none;
+}
+
+.forest-top .forest-moon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+:root[data-theme="dark"] .forest-moon {
+  display: block;
+}
+
+:root.is-theme-transitioning .forest-moon {
+  visibility: hidden;
 }
 
 .forest-top__layer--dark,

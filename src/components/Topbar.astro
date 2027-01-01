@@ -28,6 +28,25 @@
   const brand = document.querySelector<HTMLButtonElement>(".brand");
   const root = document.documentElement;
   const themeColor = document.querySelector<HTMLMetaElement>("#theme-color");
+  const transitionEl = document.querySelector<HTMLDivElement>(".theme-transition");
+  const canvas = transitionEl?.querySelector<HTMLCanvasElement>(".theme-transition__canvas");
+  const skyEl = transitionEl?.querySelector<HTMLDivElement>(".theme-transition__sky");
+  const moonEl = transitionEl?.querySelector<HTMLDivElement>(".theme-transition__moon");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const DURATION = 2300;
+  // Treeline silhouette in 320x80 art coordinates; clips the sun and moon behind the ridge.
+  const RIDGE = [
+    3.75, 1.75, 0, 0, 0.75, 2.75, 5.75, 7.75, 8.75, 10.75, 13.75, 14.75, 16.75, 18.75, 21.75, 20.75,
+    26.75, 27.75, 26.75, 24.75, 21.75, 18.75, 14.75, 13.75, 12.75, 11.75, 14.75, 15.75, 16.75,
+    19.75, 20.75, 21.75, 21.75, 22.75, 24.75, 25.75, 28.75, 30.75, 31.75, 32.75, 32.75, 32.75,
+    30.75, 26.75, 23.75, 21.75, 19.75, 20.75, 21.75, 21.75, 21.75, 22.75, 21.75, 19.75, 13.75,
+    15.75, 13.75, 16.75, 17.75, 8.75, 17.75, 16.75, 16.75, 15.75, 14.75, 13.75, 14.75, 16.75, 14.75,
+    16.75, 16.75, 13.75, 9.75, 9.75, 3.75, 5.75, 1.75, 2.75, 1.75, 0,
+  ];
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  let orbitPhase = root.dataset.theme === "dark" ? 1 : 0;
+  let transitioning = false;
+  let cancelOverlay: (() => void) | null = null;
 
   const syncTheme = (theme: "light" | "dark") => {
     root.dataset.theme = theme;
@@ -39,13 +58,273 @@
     themeColor?.setAttribute("content", dark ? "#111622" : "#ffffff");
   };
 
+  const ease = (a: number, b: number, p: number) => {
+    const t = Math.max(0, Math.min(1, (p - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
+
+  const hash = (x: number, y: number) => {
+    const v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+    return v - Math.floor(v);
+  };
+
+  const getLayout = () => {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const topEl = document.querySelector<HTMLElement>(".forest-top");
+    let rect = topEl?.getBoundingClientRect();
+    if (!rect || rect.width <= 0 || rect.bottom <= 0 || rect.top >= height) {
+      const w = Math.min(width, 1280);
+      const h = w * (80 / 320);
+      const top = Math.max(0, height * 0.06);
+      rect = new DOMRect((width - w) / 2, top, w, h);
+    }
+    const moonHome = {
+      x: rect.left + (163 / 320) * rect.width,
+      y: rect.top + (19 / 80) * rect.height,
+    };
+    const radius = Math.min(Math.max(width * 0.125, 56), 160);
+    const center = { x: moonHome.x, y: moonHome.y + radius };
+    return { width, height, rect, moonHome, radius, center };
+  };
+
+  const clipPoints = (layout: ReturnType<typeof getLayout>) => {
+    const points: Array<[number, number]> = [
+      [layout.rect.left, layout.rect.top],
+      [layout.rect.right, layout.rect.top],
+    ];
+    for (let i = RIDGE.length - 1; i >= 0; i--) {
+      const x = layout.rect.left + ((i * 4 + 2) / 320) * layout.rect.width;
+      const y = layout.rect.top + (RIDGE[i] / 80) * layout.rect.height;
+      points.push([x, y]);
+    }
+    return points;
+  };
+
+  const drawOverlay = (
+    target: HTMLCanvasElement,
+    moon: HTMLDivElement,
+    sky: HTMLDivElement,
+    startPhase: number,
+    endPhase: number,
+  ) => {
+    const ctx = target.getContext("2d");
+    if (!ctx) return () => {};
+
+    const layout = getLayout();
+    const cell = 4;
+    const cols = Math.ceil(layout.width / cell);
+    const rows = Math.ceil(layout.height / cell);
+    target.width = cols;
+    target.height = rows;
+
+    const polygon = clipPoints(layout);
+    sky.style.clipPath = `polygon(${polygon.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(", ")})`;
+
+    const moonWidth = layout.rect.width * (24 / 320);
+    const moonHeight = layout.rect.height * (22 / 80);
+    moon.style.width = `${moonWidth}px`;
+    moon.style.height = `${moonHeight}px`;
+
+    const start = performance.now();
+    let frame = 0;
+
+    const render = (now: number) => {
+      const t = Math.min(1, (now - start) / DURATION);
+      const phase = startPhase + ease(0, 1, t) * (endPhase - startPhase);
+      const p = 1 - Math.abs(1 - (phase % 2));
+      const angle = Math.PI * phase;
+      const dx = layout.radius * Math.sin(angle);
+      const dy = layout.radius * Math.cos(angle);
+      const sun = { x: layout.center.x + dx, y: layout.center.y - dy };
+      const moonPos = { x: layout.center.x - dx, y: layout.center.y + dy };
+      const dusk = ease(0.08, 0.78, p);
+      const warm = Math.sin(Math.PI * ease(0, 0.8, p));
+      const rise = ease(0.45, 0.98, p);
+      const amount = Math.sin(Math.PI * p);
+
+      ctx.clearRect(0, 0, cols, rows);
+
+      const glowTop = layout.rect.top - layout.rect.height * 0.8;
+      const glowBottom = layout.rect.bottom + layout.rect.height * 0.05;
+      const glow = ctx.createLinearGradient(0, glowTop / cell, 0, glowBottom / cell);
+      glow.addColorStop(0, "#54284800");
+      glow.addColorStop(0.44, "#ac566c66");
+      glow.addColorStop(0.73, "#ff955999");
+      glow.addColorStop(1, "#c1677300");
+      ctx.globalAlpha = warm * 0.63;
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, Math.max(0, glowTop / cell), cols, (glowBottom - glowTop) / cell);
+      ctx.globalAlpha = 1;
+
+      const sx = sun.x / cell;
+      const sy = sun.y / cell;
+      const glowRadius = Math.max(200, 360 * (layout.width / 1280));
+      const sunGlow = ctx.createRadialGradient(sx, sy, 12 / cell, sx, sy, glowRadius / cell);
+      sunGlow.addColorStop(0, "#ffdf9f");
+      sunGlow.addColorStop(0.32, "#fc9464ac");
+      sunGlow.addColorStop(1, "#f07a6900");
+      ctx.globalAlpha = warm;
+      ctx.fillStyle = sunGlow;
+      ctx.fillRect(0, 0, cols, rows);
+      ctx.globalAlpha = 1;
+
+      ctx.save();
+      ctx.beginPath();
+      polygon.forEach(([x, y], index) => {
+        if (index === 0) ctx.moveTo(x / cell, y / cell);
+        else ctx.lineTo(x / cell, y / cell);
+      });
+      ctx.closePath();
+      ctx.clip();
+      ctx.globalAlpha = ease(0, 0.09, p);
+      const sunX = Math.round(sx);
+      const sunY = Math.round(sy);
+      for (let i = -9; i <= 9; i++) {
+        const w = Math.round(Math.sqrt(85 - i * i));
+        ctx.fillStyle = i > 5 ? "#ffdd8c" : "#fff4ca";
+        ctx.fillRect(sunX - w, sunY + i, w * 2, 1);
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+
+      const reflectionRadius = Math.max(24, 85 * (layout.rect.width / 1280));
+      const reflection = ctx.createRadialGradient(
+        layout.center.x / cell,
+        layout.center.y / cell,
+        0,
+        layout.center.x / cell,
+        layout.center.y / cell,
+        reflectionRadius / cell,
+      );
+      reflection.addColorStop(0, "#111622");
+      reflection.addColorStop(1, "#11162200");
+      ctx.globalAlpha = 0.65 * (1 - rise) * dusk * dusk;
+      ctx.fillStyle = reflection;
+      ctx.fillRect(
+        (layout.center.x - reflectionRadius * 1.2) / cell,
+        (layout.center.y - reflectionRadius * 1.1) / cell,
+        (reflectionRadius * 2.4) / cell,
+        (reflectionRadius * 2.2) / cell,
+      );
+      ctx.globalAlpha = 1;
+
+      const wash = ctx.createLinearGradient(0, 0, 0, rows);
+      wash.addColorStop(0, "#ffb986");
+      wash.addColorStop(0.5, "#d76651");
+      wash.addColorStop(1, "#607fa8");
+      ctx.globalAlpha = warm * 0.08;
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, cols, rows);
+      ctx.globalAlpha = 1;
+
+      if (p > 0 && p < 1) {
+        const intensity = amount;
+        for (let gy = 0; gy < rows; gy++) {
+          const y = (gy + 0.5) * cell;
+          for (let gx = 0; gx < cols; gx++) {
+            const threshold = (BAYER[(gy & 3) * 4 + (gx & 3)] + 0.5) / 16;
+            const gyArt = (y - layout.rect.top) / layout.rect.height;
+            const density = intensity * (gyArt >= 0 && gyArt <= 1 ? 0.28 : 0.34);
+            if (threshold >= density) continue;
+            const x = (gx + 0.5) * cell;
+            const h = hash(gx, gy);
+            const sunDistance = Math.hypot(x - sun.x, y - sun.y);
+            const nearSun = Math.exp(-((sunDistance / (layout.radius * 1.2)) ** 2));
+            const warmArea = (gyArt > 0.24 && gyArt < 0.76) || nearSun > 0.35;
+            const light = hash(gx + 11, gy + 7) > 0.5;
+            let color: string;
+            if (light) {
+              color = warmArea
+                ? h > 0.5
+                  ? "#fff1cf"
+                  : "#ffb986"
+                : h > 0.5
+                  ? "#daecff"
+                  : "#abc7ed";
+            } else {
+              color =
+                gyArt > 0.7 || !warmArea
+                  ? h > 0.5
+                    ? "#111622"
+                    : "#354056"
+                  : h > 0.5
+                    ? "#542848"
+                    : "#d76651";
+            }
+            ctx.globalAlpha = 0.11;
+            ctx.fillStyle = color;
+            ctx.fillRect(gx, gy, 1, 1);
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      moon.style.transform = `translate3d(${(moonPos.x - moonWidth / 2).toFixed(2)}px, ${(moonPos.y - moonHeight / 2).toFixed(2)}px, 0)`;
+
+      if (t < 1) {
+        frame = requestAnimationFrame(render);
+      } else {
+        ctx.clearRect(0, 0, cols, rows);
+      }
+    };
+
+    frame = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(frame);
+  };
+
   if (brand) {
     syncTheme(root.dataset.theme === "dark" ? "dark" : "light");
 
     brand.addEventListener("click", () => {
+      if (transitioning) return;
       const next = root.dataset.theme === "dark" ? "light" : "dark";
-      syncTheme(next);
-      localStorage.setItem("theme", next);
+      const startPhase = orbitPhase;
+      orbitPhase += 1;
+
+      const commit = () => {
+        syncTheme(next);
+        localStorage.setItem("theme", next);
+      };
+
+      const canTransition =
+        !reducedMotion.matches &&
+        typeof document.startViewTransition === "function" &&
+        transitionEl &&
+        canvas &&
+        skyEl &&
+        moonEl &&
+        typeof transitionEl.showPopover === "function";
+
+      if (!canTransition) {
+        commit();
+        return;
+      }
+
+      transitioning = true;
+      root.classList.add("is-theme-transitioning");
+      const transition = document.startViewTransition(() => {
+        commit();
+        transitionEl.showPopover();
+      });
+
+      const cleanup = () => {
+        transitioning = false;
+        root.classList.remove("is-theme-transitioning");
+        cancelOverlay?.();
+        cancelOverlay = null;
+        if (transitionEl.matches(":popover-open")) transitionEl.hidePopover();
+      };
+
+      transition.ready.then(
+        () => {
+          if (transitioning) {
+            cancelOverlay = drawOverlay(canvas, moonEl, skyEl, startPhase, orbitPhase);
+          }
+        },
+        () => {},
+      );
+      transition.finished.then(cleanup, cleanup);
     });
   }
 </script>
