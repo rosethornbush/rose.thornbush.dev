@@ -15,9 +15,16 @@
         <feFuncA type="linear" slope="3" intercept="-1.2" />
       </feComponentTransfer>
     </filter>
+    <filter id="forest-water-fade-filter" color-interpolation-filters="sRGB">
+      <feColorMatrix in="SourceGraphic" type="luminanceToAlpha" result="lum" />
+      <feComponentTransfer in="lum" result="mask">
+        <feFuncA id="forest-water-fade-func" type="linear" slope="3" intercept="0" />
+      </feComponentTransfer>
+      <feComposite in="SourceGraphic" in2="mask" operator="in" />
+    </filter>
     <mask id="forest-water-glint-mask" maskUnits="userSpaceOnUse" x="0" y="47" width="320" height="36" style="mask-type: alpha">
       <g filter="url(#forest-water-glint-filter)">
-        <use href="#forest-water" />
+        <use href="#forest-water-details" />
         <use href="#forest-water-highlights" />
       </g>
     </mask>

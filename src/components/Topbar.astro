@@ -156,11 +156,18 @@
     const waterGlowEl = document.querySelector<SVGRectElement>(".forest-water-glow");
     const waterGlintsEl = document.querySelector<SVGRectElement>(".forest-water-glints");
     const waterSunGradient = document.querySelector<SVGRadialGradientElement>("#forest-water-sun");
+    const waterFadeFunc = document.querySelector<SVGFEFuncAElement>("#forest-water-fade-func");
     const waterGroups = Array.from(
       document.querySelectorAll<SVGGElement>(
         "#forest-water, #forest-water-shadow, #forest-water-highlights",
       ),
     );
+    const waterFilterGroups = Array.from(
+      document.querySelectorAll<SVGGElement>("#forest-water, #forest-water-shadow"),
+    );
+    for (const group of waterFilterGroups) {
+      group.style.filter = "url(#forest-water-fade-filter)";
+    }
 
     const greetingEl = document.querySelector<HTMLElement>(".greeting");
     let greetingDraw: {
@@ -288,6 +295,9 @@
       const amount = Math.sin(Math.PI * p) ** 1.6;
       const waterFade = ease(0, 0.8, p);
       for (const group of waterGroups) group.style.opacity = waterFade.toFixed(3);
+      if (waterFadeFunc) {
+        waterFadeFunc.setAttribute("intercept", (-0.9 * (1 - waterFade)).toFixed(2));
+      }
       if (waterGlowEl) waterGlowEl.style.opacity = (warm * 0.1).toFixed(3);
       if (waterGlintsEl) waterGlintsEl.style.opacity = warm.toFixed(3);
       if (waterSunGradient) {
@@ -398,7 +408,9 @@
       } else {
         ctx.clearRect(0, 0, cols, rows);
         glowCtx.clearRect(0, 0, layout.width, layout.height);
+        for (const group of waterFilterGroups) group.style.filter = "none";
         for (const group of waterGroups) group.style.opacity = "1";
+        if (waterFadeFunc) waterFadeFunc.setAttribute("intercept", "0");
         if (waterGlowEl) waterGlowEl.style.opacity = "0";
         if (waterGlintsEl) waterGlintsEl.style.opacity = "0";
       }
@@ -452,6 +464,13 @@
         if (waterGlow) waterGlow.style.opacity = "0";
         const waterGlints = document.querySelector<SVGRectElement>(".forest-water-glints");
         if (waterGlints) waterGlints.style.opacity = "0";
+        const waterFadeFunc = document.querySelector<SVGFEFuncAElement>("#forest-water-fade-func");
+        if (waterFadeFunc) waterFadeFunc.setAttribute("intercept", "0");
+        document
+          .querySelectorAll<SVGGElement>("#forest-water, #forest-water-shadow")
+          .forEach((group) => {
+            group.style.filter = "none";
+          });
         document
           .querySelectorAll<SVGGElement>(
             "#forest-water, #forest-water-shadow, #forest-water-highlights",
