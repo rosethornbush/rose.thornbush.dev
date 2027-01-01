@@ -557,6 +557,26 @@ button {
   fill: var(--brand-shade);
 }
 
+.brand__hi,
+.brand__shade {
+  opacity: 0;
+}
+
+:root[data-theme="dark"] .brand__hi,
+:root[data-theme="dark"] .brand__shade {
+  opacity: 1;
+}
+
+:root.is-theme-transitioning .brand__hi,
+:root.is-theme-transitioning .brand__shade {
+  transition: opacity 280ms ease-out;
+}
+
+:root.is-theme-transitioning[data-theme="dark"] .brand__hi,
+:root.is-theme-transitioning[data-theme="dark"] .brand__shade {
+  transition: opacity 420ms ease-out 1500ms;
+}
+
 .greeting {
   padding-inline: 16px;
   font-family: var(--serif);
