@@ -357,7 +357,10 @@
       const sun = { x: layout.center.x + dx, y: layout.center.y - dy };
       const moonPos = moonAt(layout, phase);
       const dusk = ease(0.08, 0.78, p);
-      const warm = Math.sin(Math.PI * ease(0, 0.8, p));
+      const warm =
+        startPhase % 2 === 1 && p < 0.4
+          ? Math.sin((Math.PI * p) / 0.8)
+          : Math.sin(Math.PI * ease(0, 0.8, p));
       const rise = ease(0.45, 0.98, p);
       const amount = Math.sin(Math.PI * p) ** 3.2;
       const waterFade = ease(0, 0.8, p);
