@@ -398,7 +398,8 @@ button {
   image-rendering: pixelated;
 }
 
-.forest-moon-glow {
+.forest-moon-glow,
+.forest-sun-glow {
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -407,7 +408,7 @@ button {
   pointer-events: none;
 }
 
-.site-header > :not(.forest-moon-glow) {
+.site-header > :not(.forest-moon-glow, .forest-sun-glow) {
   position: relative;
   z-index: 1;
 }
