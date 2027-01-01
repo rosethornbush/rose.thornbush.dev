@@ -36,6 +36,8 @@
   const glowCanvas = transitionEl?.querySelector<HTMLCanvasElement>(".theme-transition__glow");
   const skyEl = transitionEl?.querySelector<HTMLDivElement>(".theme-transition__sky");
   const moonEl = transitionEl?.querySelector<HTMLDivElement>(".theme-transition__moon");
+  const artLight = document.querySelector<HTMLImageElement>(".forest-top__img--light");
+  const artDark = document.querySelector<HTMLImageElement>(".forest-top__img--dark");
   const moonSvg = moonEl?.querySelector("svg");
   const moonImage = new Image();
   moonImage.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
@@ -203,22 +205,6 @@
 
     const moonWidth = layout.rect.width * (24 / 320);
     const moonHeight = layout.rect.height * (22 / 80);
-    const waterGlowEl = document.querySelector<SVGRectElement>(".forest-water-glow");
-    const waterGlintsEl = document.querySelector<SVGRectElement>(".forest-water-glints");
-    const waterSunGradient = document.querySelector<SVGRadialGradientElement>("#forest-water-sun");
-    const waterFadeFunc = document.querySelector<SVGFEFuncAElement>("#forest-water-fade-func");
-    const waterGroups = Array.from(
-      document.querySelectorAll<SVGGElement>(
-        "#forest-water, #forest-water-shadow, #forest-water-highlights",
-      ),
-    );
-    const waterFilterGroups = Array.from(
-      document.querySelectorAll<SVGGElement>("#forest-water, #forest-water-shadow"),
-    );
-    for (const group of waterFilterGroups) {
-      group.style.filter = "url(#forest-water-fade-filter)";
-    }
-
     const greetingEl = document.querySelector<HTMLElement>(".greeting");
     let greetingDraw: {
       text: string;
@@ -329,17 +315,6 @@
           ? Math.sin((Math.PI * p) / 0.8)
           : Math.sin(Math.PI * ease(0, 0.8, p));
       const amount = Math.sin(Math.PI * p) ** 3.2;
-      const waterFade = startPhase % 2 === 1 ? ease(0.5, 1, p) : ease(0, 0.8, p);
-      for (const group of waterGroups) group.style.opacity = waterFade.toFixed(3);
-      if (waterFadeFunc) {
-        waterFadeFunc.setAttribute("intercept", (-1.8 + 2.8 * waterFade).toFixed(2));
-      }
-      if (waterGlowEl) waterGlowEl.style.opacity = (warm * 0.05).toFixed(3);
-      if (waterGlintsEl) waterGlintsEl.style.opacity = (warm * 0.85).toFixed(3);
-      if (waterSunGradient) {
-        const reflectionX = 160 + 14 * Math.sin(angle);
-        waterSunGradient.setAttribute("cx", reflectionX.toFixed(1));
-      }
 
       ctx.clearRect(0, 0, cols, rows);
       glowCtx.clearRect(0, 0, layout.width, layout.height);
@@ -487,9 +462,19 @@
       }
 
       const layout = getLayout();
+      const wasDark = root.dataset.theme === "dark";
+      if (artLight && artDark) {
+        artLight.style.opacity = wasDark ? "0" : "1";
+        artDark.style.opacity = wasDark ? "1" : "0";
+        void artLight.offsetWidth;
+      }
       transitioning = true;
       root.classList.add("is-theme-transitioning");
       commit();
+      if (artLight && artDark) {
+        artLight.style.opacity = next === "light" ? "1" : "0";
+        artDark.style.opacity = next === "dark" ? "1" : "0";
+      }
 
       const cleanup = () => {
         transitioning = false;
@@ -497,6 +482,8 @@
         root.classList.remove("is-theme-transitioning");
         if (glowLayer) glowLayer.style.opacity = "";
         if (sunLayer) sunLayer.style.opacity = "";
+        if (artLight) artLight.style.opacity = "";
+        if (artDark) artDark.style.opacity = "";
         updateMoonGlowLayer();
         cancelOverlay?.();
         cancelOverlay = null;
