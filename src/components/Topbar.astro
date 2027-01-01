@@ -392,11 +392,11 @@
       if (waterFadeFunc) {
         waterFadeFunc.setAttribute("intercept", (-1.8 + 2.8 * waterFade).toFixed(2));
       }
-      if (waterGlowEl) waterGlowEl.style.opacity = (warm * 0.1).toFixed(3);
-      if (waterGlintsEl) waterGlintsEl.style.opacity = (warm * 0.7).toFixed(3);
+      if (waterGlowEl) waterGlowEl.style.opacity = (warm * 0.05).toFixed(3);
+      if (waterGlintsEl) waterGlintsEl.style.opacity = (warm * 0.85).toFixed(3);
       if (waterSunGradient) {
-        const sunArtX = ((sun.x - layout.rect.left) / layout.rect.width) * 320;
-        waterSunGradient.setAttribute("cx", sunArtX.toFixed(1));
+        const reflectionX = 160 + 14 * Math.sin(angle);
+        waterSunGradient.setAttribute("cx", reflectionX.toFixed(1));
       }
 
       ctx.clearRect(0, 0, cols, rows);

@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" class="forest-svg" aria-hidden="true" focusable="false" shape-rendering="crispEdges">
   <defs>
-    <radialGradient id="forest-water-sun" cx="163" cy="44" r="64" gradientUnits="userSpaceOnUse">
+    <radialGradient id="forest-water-sun" cx="160" cy="56" r="40" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#fff4ca" />
-      <stop offset="0.35" stop-color="#ffdf9f" />
-      <stop offset="0.75" stop-color="#ffb986" />
+      <stop offset="0.35" stop-color="#ffd49e" />
+      <stop offset="0.75" stop-color="#ffb986" stop-opacity="0.55" />
       <stop offset="1" stop-color="#fc9464" stop-opacity="0" />
     </radialGradient>
     <mask id="forest-water-mask" style="mask-type: alpha">
