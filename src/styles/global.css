@@ -416,10 +416,6 @@ button {
   opacity: 0.28;
 }
 
-:root.is-theme-transitioning .forest-moon-glow {
-  opacity: 0;
-}
-
 :root[data-theme="dark"] .forest-moon {
   display: block;
 }

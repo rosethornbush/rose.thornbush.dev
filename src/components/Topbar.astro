@@ -44,6 +44,8 @@
   const forestMaskCanvas = document.createElement("canvas");
   forestMaskCanvas.width = 320;
   forestMaskCanvas.height = 80;
+  const glowLayer = document.querySelector<HTMLElement>(".forest-moon-glow");
+  const ridgeRows = new Uint8Array(320);
   let forestMaskReady = false;
   forestMaskImage
     .decode()
@@ -52,34 +54,24 @@
       if (!maskCtx) return;
       maskCtx.drawImage(forestMaskImage, 0, 0, 320, 80);
       const source = maskCtx.getImageData(0, 0, 320, 80);
-      const output = maskCtx.createImageData(320, 80);
+      maskCtx.clearRect(0, 0, 320, 80);
       for (let x = 0; x < 320; x++) {
         let ridge = 80;
         const approx = Math.floor(RIDGE[Math.min(RIDGE.length - 1, Math.floor(x / 4))]);
-        const startY = Math.max(0, approx - 8);
+        const startY = Math.max(0, approx - 6);
         for (let y = startY; y < 76; y++) {
-          let solid = true;
-          for (let d = 0; d < 5; d++) {
-            if (source.data[((y + d) * 320 + x) * 4 + 3] === 0) {
-              solid = false;
-              break;
-            }
-          }
-          if (solid) {
+          const a = source.data[(y * 320 + x) * 4 + 3];
+          const below = source.data[((y + 1) * 320 + x) * 4 + 3];
+          if (a > 0 && below > 0) {
             ridge = y;
             break;
           }
         }
-        for (let y = ridge; y < 80; y++) {
-          const i = (y * 320 + x) * 4;
-          output.data[i] = 0;
-          output.data[i + 1] = 0;
-          output.data[i + 2] = 0;
-          output.data[i + 3] = 255;
-        }
+        ridgeRows[x] = ridge;
+        maskCtx.fillRect(x, ridge, 1, 80 - ridge);
       }
-      maskCtx.putImageData(output, 0, 0);
       forestMaskReady = true;
+      updateMoonGlowLayer();
     })
     .catch(() => {});
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -95,18 +87,26 @@
   ];
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const updateMoonGlowLayer = () => {
-    const glowLayer = document.querySelector<HTMLElement>(".forest-moon-glow");
     const headerEl = document.querySelector<HTMLElement>(".site-header");
     const topEl = document.querySelector<HTMLElement>(".forest-top");
     if (!glowLayer || !headerEl || !topEl) return;
     const header = headerEl.getBoundingClientRect();
     const rect = topEl.getBoundingClientRect();
-    const radius = Math.max(240, 480 * (rect.width / 1280));
+    const radius = Math.max(240, 480 * (window.innerWidth / 1280));
     const cx = rect.left - header.left + (163 / 320) * rect.width;
     const cy = rect.top - header.top + (19 / 80) * rect.height;
-    glowLayer.style.bottom = "auto";
-    glowLayer.style.height = `${(rect.top - header.top + (71 / 80) * rect.height).toFixed(1)}px`;
-    glowLayer.style.backgroundImage = `radial-gradient(circle ${radius.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px, #daecff 0%, #abc7edac 32%, #abc7ed00 100%)`;
+    glowLayer.style.backgroundImage = `radial-gradient(circle ${radius}px at center, #daecff 0%, #abc7edac 32%, #abc7ed00 100%)`;
+    glowLayer.style.backgroundSize = `${2 * radius}px ${2 * radius}px`;
+    glowLayer.style.backgroundPosition = `${cx - radius}px ${cy - radius}px`;
+    const edge = ["100% 0", "0 0"];
+    for (let x = 0; x < ridgeRows.length; x++) {
+      const y = rect.top - header.top + (ridgeRows[x] * rect.height) / 80;
+      if (ridgeRows[x] !== ridgeRows[x - 1])
+        edge.push(`${rect.left - header.left + (x * rect.width) / 320}px ${y}px`);
+      if (ridgeRows[x] !== ridgeRows[x + 1])
+        edge.push(`${rect.left - header.left + ((x + 1) * rect.width) / 320}px ${y}px`);
+    }
+    glowLayer.style.clipPath = `polygon(${edge.join(",")})`;
   };
   updateMoonGlowLayer();
   window.addEventListener("resize", updateMoonGlowLayer);
@@ -269,6 +269,7 @@
     glow.addColorStop(0.73, "#ff955999");
     glow.addColorStop(1, "#c1677300");
     const glowRadius = Math.max(240, 480 * (layout.width / 1280));
+    const glowBounds = glowLayer?.getBoundingClientRect();
 
     const reflectionRadius = Math.max(24, 85 * (layout.rect.width / 1280));
     const reflection = ctx.createRadialGradient(
@@ -394,20 +395,10 @@
       glowCtx.fillRect(0, 0, layout.width, layout.height);
       glowCtx.globalAlpha = 1;
 
-      const moonGlow = glowCtx.createRadialGradient(
-        moonPos.x,
-        moonPos.y,
-        12,
-        moonPos.x,
-        moonPos.y,
-        glowRadius,
-      );
-      moonGlow.addColorStop(0, "#daecff");
-      moonGlow.addColorStop(0.32, "#abc7edac");
-      moonGlow.addColorStop(1, "#abc7ed00");
-      glowCtx.globalAlpha = 0.28;
-      glowCtx.fillStyle = moonGlow;
-      glowCtx.fillRect(0, 0, layout.width, layout.height);
+      if (glowLayer && glowBounds) {
+        glowLayer.style.backgroundPosition = `${moonPos.x - glowBounds.left - glowRadius}px ${moonPos.y - glowBounds.top - glowRadius}px`;
+        glowLayer.style.opacity = String(0.28 * ease(0, 0.4, p));
+      }
       glowCtx.globalAlpha = ease(0, 0.09, p);
       const sunBlock = cell;
       const sunX = Math.round(sun.x / sunBlock) * sunBlock;
@@ -494,14 +485,6 @@
 
       if (t < 1) {
         frame = requestAnimationFrame(render);
-      } else {
-        ctx.clearRect(0, 0, cols, rows);
-        glowCtx.clearRect(0, 0, layout.width, layout.height);
-        for (const group of waterFilterGroups) group.style.filter = "none";
-        for (const group of waterGroups) group.style.opacity = "1";
-        if (waterFadeFunc) waterFadeFunc.setAttribute("intercept", "0");
-        if (waterGlowEl) waterGlowEl.style.opacity = "0";
-        if (waterGlintsEl) waterGlintsEl.style.opacity = "0";
       }
     };
 
@@ -547,6 +530,8 @@
         transitioning = false;
         window.clearTimeout(cleanupTimer);
         root.classList.remove("is-theme-transitioning");
+        if (glowLayer) glowLayer.style.opacity = "";
+        updateMoonGlowLayer();
         cancelOverlay?.();
         cancelOverlay = null;
         const waterGlow = document.querySelector<SVGRectElement>(".forest-water-glow");
