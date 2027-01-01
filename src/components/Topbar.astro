@@ -154,6 +154,8 @@
       ...polygon.slice(2),
     ];
     const waterGlowEl = document.querySelector<SVGRectElement>(".forest-water-glow");
+    const waterGlintsEl = document.querySelector<SVGRectElement>(".forest-water-glints");
+    const waterSunGradient = document.querySelector<SVGRadialGradientElement>("#forest-water-sun");
     const waterGroups = Array.from(
       document.querySelectorAll<SVGGElement>(
         "#forest-water, #forest-water-shadow, #forest-water-highlights",
@@ -286,7 +288,12 @@
       const amount = Math.sin(Math.PI * p) ** 1.6;
       const waterFade = ease(0, 0.8, p);
       for (const group of waterGroups) group.style.opacity = waterFade.toFixed(3);
-      if (waterGlowEl) waterGlowEl.style.opacity = (warm * 0.9).toFixed(3);
+      if (waterGlowEl) waterGlowEl.style.opacity = (warm * 0.14).toFixed(3);
+      if (waterGlintsEl) waterGlintsEl.style.opacity = (warm * 0.6).toFixed(3);
+      if (waterSunGradient) {
+        const sunArtX = ((sun.x - layout.rect.left) / layout.rect.width) * 320;
+        waterSunGradient.setAttribute("cx", sunArtX.toFixed(1));
+      }
 
       ctx.clearRect(0, 0, cols, rows);
       glowCtx.clearRect(0, 0, layout.width, layout.height);
@@ -393,6 +400,7 @@
         glowCtx.clearRect(0, 0, layout.width, layout.height);
         for (const group of waterGroups) group.style.opacity = "1";
         if (waterGlowEl) waterGlowEl.style.opacity = "0";
+        if (waterGlintsEl) waterGlintsEl.style.opacity = "0";
       }
     };
 
@@ -442,6 +450,8 @@
         cancelOverlay = null;
         const waterGlow = document.querySelector<SVGRectElement>(".forest-water-glow");
         if (waterGlow) waterGlow.style.opacity = "0";
+        const waterGlints = document.querySelector<SVGRectElement>(".forest-water-glints");
+        if (waterGlints) waterGlints.style.opacity = "0";
         document
           .querySelectorAll<SVGGElement>(
             "#forest-water, #forest-water-shadow, #forest-water-highlights",
