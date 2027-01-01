@@ -54,47 +54,46 @@
   const WATERLINE = 47;
   let skyMaskUrl = "";
   let forestMaskReady = false;
-  forestMaskImage
-    .decode()
-    .then(() => {
-      const maskCtx = forestMaskCanvas.getContext("2d");
-      const skyCtx = skyMaskCanvas.getContext("2d");
-      if (!maskCtx || !skyCtx) return;
-      maskCtx.drawImage(forestMaskImage, 0, 0, 320, 80);
-      const source = maskCtx.getImageData(0, 0, 320, 80);
-      const output = maskCtx.createImageData(320, 80);
-      const sky = skyCtx.createImageData(320, 80 + SKY_MASK_PAD);
-      for (let y = 0; y < SKY_MASK_PAD; y++) {
-        for (let x = 0; x < 320; x++) {
-          const i = (y * 320 + x) * 4;
-          sky.data[i] = 255;
-          sky.data[i + 1] = 255;
-          sky.data[i + 2] = 255;
-          sky.data[i + 3] = 255;
+  const buildForestMask = () => {
+    const maskCtx = forestMaskCanvas.getContext("2d");
+    const skyCtx = skyMaskCanvas.getContext("2d");
+    if (!maskCtx || !skyCtx) return;
+    maskCtx.drawImage(forestMaskImage, 0, 0, 320, 80);
+    const source = maskCtx.getImageData(0, 0, 320, 80);
+    const output = maskCtx.createImageData(320, 80);
+    const sky = skyCtx.createImageData(320, 80 + SKY_MASK_PAD);
+    for (let y = 0; y < SKY_MASK_PAD; y++) {
+      for (let x = 0; x < 320; x++) {
+        const i = (y * 320 + x) * 4;
+        sky.data[i] = 255;
+        sky.data[i + 1] = 255;
+        sky.data[i + 2] = 255;
+        sky.data[i + 3] = 255;
+      }
+    }
+    for (let y = 0; y < 80; y++) {
+      for (let x = 0; x < 320; x++) {
+        const i = (y * 320 + x) * 4;
+        const opaque = source.data[i + 3] > 0 || y >= WATERLINE;
+        if (opaque) {
+          output.data[i + 3] = 255;
+        } else {
+          const j = ((y + SKY_MASK_PAD) * 320 + x) * 4;
+          sky.data[j] = 255;
+          sky.data[j + 1] = 255;
+          sky.data[j + 2] = 255;
+          sky.data[j + 3] = 255;
         }
       }
-      for (let y = 0; y < 80; y++) {
-        for (let x = 0; x < 320; x++) {
-          const i = (y * 320 + x) * 4;
-          const opaque = source.data[i + 3] > 0 || y >= WATERLINE;
-          if (opaque) {
-            output.data[i + 3] = 255;
-          } else {
-            const j = ((y + SKY_MASK_PAD) * 320 + x) * 4;
-            sky.data[j] = 255;
-            sky.data[j + 1] = 255;
-            sky.data[j + 2] = 255;
-            sky.data[j + 3] = 255;
-          }
-        }
-      }
-      maskCtx.putImageData(output, 0, 0);
-      skyCtx.putImageData(sky, 0, 0);
-      skyMaskUrl = skyMaskCanvas.toDataURL();
-      forestMaskReady = true;
-      updateMoonGlowLayer();
-    })
-    .catch(() => {});
+    }
+    maskCtx.putImageData(output, 0, 0);
+    skyCtx.putImageData(sky, 0, 0);
+    skyMaskUrl = skyMaskCanvas.toDataURL();
+    forestMaskReady = true;
+    updateMoonGlowLayer();
+  };
+  forestMaskImage.addEventListener("load", buildForestMask);
+  if (forestMaskImage.complete && forestMaskImage.naturalWidth) buildForestMask();
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const DURATION = 2800;
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
