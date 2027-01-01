@@ -296,7 +296,7 @@
       const waterFade = ease(0, 0.8, p);
       for (const group of waterGroups) group.style.opacity = waterFade.toFixed(3);
       if (waterFadeFunc) {
-        waterFadeFunc.setAttribute("intercept", (-0.9 * (1 - waterFade)).toFixed(2));
+        waterFadeFunc.setAttribute("intercept", (-1.8 + 2.8 * waterFade).toFixed(2));
       }
       if (waterGlowEl) waterGlowEl.style.opacity = (warm * 0.1).toFixed(3);
       if (waterGlintsEl) waterGlintsEl.style.opacity = warm.toFixed(3);
