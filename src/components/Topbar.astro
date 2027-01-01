@@ -43,9 +43,6 @@
   )}`;
   const forestMaskImage = new Image();
   forestMaskImage.src = topDarkSvgUrl;
-  const forestMaskCanvas = document.createElement("canvas");
-  forestMaskCanvas.width = 320;
-  forestMaskCanvas.height = 80;
   const SKY_MASK_PAD = 320;
   const skyMaskCanvas = document.createElement("canvas");
   skyMaskCanvas.width = 320;
@@ -53,43 +50,22 @@
   const glowLayer = document.querySelector<HTMLElement>(".forest-moon-glow");
   const WATERLINE = 47;
   let skyMaskUrl = "";
-  let forestMaskReady = false;
   const buildForestMask = () => {
-    const maskCtx = forestMaskCanvas.getContext("2d");
     const skyCtx = skyMaskCanvas.getContext("2d");
-    if (!maskCtx || !skyCtx) return;
-    maskCtx.drawImage(forestMaskImage, 0, 0, 320, 80);
-    const source = maskCtx.getImageData(0, 0, 320, 80);
-    const output = maskCtx.createImageData(320, 80);
-    const sky = skyCtx.createImageData(320, 80 + SKY_MASK_PAD);
-    for (let y = 0; y < SKY_MASK_PAD; y++) {
-      for (let x = 0; x < 320; x++) {
-        const i = (y * 320 + x) * 4;
-        sky.data[i] = 255;
-        sky.data[i + 1] = 255;
-        sky.data[i + 2] = 255;
-        sky.data[i + 3] = 255;
-      }
+    if (!skyCtx) return;
+    skyCtx.globalCompositeOperation = "source-over";
+    skyCtx.fillStyle = "#fff";
+    skyCtx.fillRect(0, 0, 320, 80 + SKY_MASK_PAD);
+    skyCtx.globalCompositeOperation = "destination-out";
+    skyCtx.imageSmoothingEnabled = false;
+    skyCtx.drawImage(forestMaskImage, 0, SKY_MASK_PAD, 320, 80);
+    skyCtx.fillRect(0, SKY_MASK_PAD + WATERLINE, 320, 80 - WATERLINE);
+    skyCtx.globalCompositeOperation = "source-over";
+    try {
+      skyMaskUrl = skyMaskCanvas.toDataURL();
+    } catch {
+      skyMaskUrl = "";
     }
-    for (let y = 0; y < 80; y++) {
-      for (let x = 0; x < 320; x++) {
-        const i = (y * 320 + x) * 4;
-        const opaque = source.data[i + 3] > 0 || y >= WATERLINE;
-        if (opaque) {
-          output.data[i + 3] = 255;
-        } else {
-          const j = ((y + SKY_MASK_PAD) * 320 + x) * 4;
-          sky.data[j] = 255;
-          sky.data[j + 1] = 255;
-          sky.data[j + 2] = 255;
-          sky.data[j + 3] = 255;
-        }
-      }
-    }
-    maskCtx.putImageData(output, 0, 0);
-    skyCtx.putImageData(sky, 0, 0);
-    skyMaskUrl = skyMaskCanvas.toDataURL();
-    forestMaskReady = true;
     updateMoonGlowLayer();
   };
   forestMaskImage.addEventListener("load", buildForestMask);
@@ -421,16 +397,19 @@
         glowCtx.globalCompositeOperation = "source-over";
       }
 
-      if (forestMaskReady) {
+      if (forestMaskImage.complete && forestMaskImage.naturalWidth) {
         glowCtx.globalCompositeOperation = "destination-out";
         glowCtx.imageSmoothingEnabled = false;
         glowCtx.drawImage(
-          forestMaskCanvas,
+          forestMaskImage,
           layout.rect.left,
           layout.rect.top,
           layout.rect.width,
           layout.rect.height,
         );
+        glowCtx.fillStyle = "#000";
+        const waterY = layout.rect.top + (WATERLINE / 80) * layout.rect.height;
+        glowCtx.fillRect(layout.rect.left, waterY, layout.rect.width, layout.rect.bottom - waterY);
         glowCtx.globalCompositeOperation = "source-over";
       }
       glowCtx.restore();
