@@ -1,18 +1,24 @@
 ---
 import topSvg from "../assets/forest-top.svg?raw";
+import topDarkSvg from "../assets/forest-top-dark.svg?raw";
 ---
 
 <div class="forest-top" aria-hidden="true">
-  <Fragment set:html={topSvg} />
+  <div class="forest-top__layer forest-top__layer--light">
+    <Fragment set:html={topSvg} />
+  </div>
+  <div class="forest-top__layer forest-top__layer--dark">
+    <Fragment set:html={topDarkSvg} />
+  </div>
 </div>
 
 <script>
   const meadow = document.querySelector<HTMLElement>(".forest-bottom");
-  const svg = meadow?.querySelector<SVGSVGElement>(".forest-flowers svg");
-  const flowers = Array.from(svg?.querySelectorAll<SVGGElement>(".flower") ?? []);
+  const svgs = Array.from(meadow?.querySelectorAll<SVGSVGElement>(".forest-flowers svg") ?? []);
+  const flowers = svgs.flatMap((svg) => Array.from(svg.querySelectorAll<SVGGElement>(".flower")));
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  if (meadow && svg && flowers.length && !reducedMotion.matches) {
+  if (meadow && svgs.length && flowers.length && !reducedMotion.matches) {
     const RADIUS = 30;
     const flowersData = flowers.map((el) => ({
       el,
@@ -34,8 +40,10 @@ import topSvg from "../assets/forest-top.svg?raw";
 
     const update = () => {
       frame = 0;
-      const rect = svg.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      const rect = svgs
+        .find((svg) => svg.getBoundingClientRect().width > 0)
+        ?.getBoundingClientRect();
+      if (!rect?.width || !rect.height) return;
 
       const x = ((pointerX - rect.left) / rect.width) * 320;
       const y = 304 + ((pointerY - rect.top) / rect.height) * 92;

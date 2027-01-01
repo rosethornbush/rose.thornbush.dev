@@ -36,8 +36,20 @@ const discordEmbed = JSON.stringify({
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" id="theme-color" />
+    <script is:inline>
+      try {
+        const saved = localStorage.getItem("theme");
+        const theme = saved === "dark" ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+        if (theme === "dark") {
+          document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#111622");
+        }
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    </script>
     <link
       rel="preload"
       href={instrumentSerifUrl}

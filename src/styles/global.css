@@ -14,9 +14,49 @@
   --moss: #5e7a60;
   --sage: #8aa68b;
   --mist: #c0d6c1;
+  --greeting: #212e22;
+  --brand-main: #3b523d;
+  --brand-cut: #ffffff;
+  --brand-hi: transparent;
+  --brand-shade: transparent;
+  --pill-bg: var(--forest);
+  --pill-border: var(--forest);
+  --pill-color: #ffffff;
+  --pill-wave: #ffffff;
+  --pill-hover-bg: color-mix(in srgb, var(--forest) 86%, var(--ink));
+  --pill-hover-border: var(--ink);
+  --pill-playing-bg: color-mix(in srgb, var(--forest) 90%, var(--ink));
+  --pill-playing-border: var(--sage);
+  --preview-bg: #ffffff;
+  --preview-shadow: 0 14px 34px -18px rgb(33 46 34 / 0.45), 0 2px 6px rgb(33 46 34 / 0.08);
   --serif: "Instrument Serif", "Instrument Serif Fallback", georgia, "times new roman", serif;
   --sans: "DM Sans Variable", "dm sans", system-ui, sans-serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+:root[data-theme="dark"] {
+  --paper: #111622;
+  --ink: #e2e9f5;
+  --forest: #abc7ed;
+  --moss: #91afd7;
+  --sage: #daecff;
+  --mist: #354056;
+  --greeting: #fff0d8;
+  --brand-main: #91afd7;
+  --brand-cut: #111622;
+  --brand-hi: #daecff;
+  --brand-shade: #607fa8;
+  --pill-bg: #ffb986;
+  --pill-border: #ffb986;
+  --pill-color: #111622;
+  --pill-wave: #abc7ed;
+  --pill-hover-bg: #ffc79d;
+  --pill-hover-border: #fff0d8;
+  --pill-playing-bg: #ffb986;
+  --pill-playing-border: #abc7ed;
+  --preview-bg: #111622;
+  --preview-shadow: 0 14px 34px -18px rgb(0 0 0 / 0.65), 0 2px 6px rgb(0 0 0 / 0.3);
+  color-scheme: dark;
 }
 
 *,
@@ -115,7 +155,7 @@ button {
   padding: 10px 14px;
   border-radius: 4px;
   background: var(--forest);
-  color: #fff;
+  color: var(--paper);
   font-size: 14px;
   line-height: 1;
 }
@@ -137,9 +177,40 @@ button {
   line-height: 0;
 }
 
+.forest-top {
+  display: grid;
+  margin-top: 8px;
+}
+
+.forest-top__layer {
+  grid-area: 1 / 1;
+}
+
+.forest-top__layer--dark,
+.forest-bottom__art--dark,
+.forest-flowers--dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .forest-top__layer--light,
+:root[data-theme="dark"] .forest-bottom__art--light,
+:root[data-theme="dark"] .forest-flowers--light {
+  display: none;
+}
+
+:root[data-theme="dark"] .forest-top__layer--dark,
+:root[data-theme="dark"] .forest-bottom__art--dark,
+:root[data-theme="dark"] .forest-flowers--dark {
+  display: block;
+}
+
 .forest-bottom {
   position: relative;
   overflow: clip;
+}
+
+.forest-bottom__art {
+  line-height: 0;
 }
 
 .forest-flowers {
@@ -149,10 +220,6 @@ button {
 
 .forest-flowers svg {
   height: 100%;
-}
-
-.forest-top {
-  margin-top: 8px;
 }
 
 .forest-top svg,
@@ -189,7 +256,12 @@ button {
 .brand {
   display: inline-flex;
   flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--forest);
+  cursor: pointer;
+  appearance: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -201,6 +273,22 @@ button {
   height: 43px;
 }
 
+.brand__main {
+  fill: var(--brand-main);
+}
+
+.brand__cut {
+  fill: var(--brand-cut);
+}
+
+.brand__hi {
+  fill: var(--brand-hi);
+}
+
+.brand__shade {
+  fill: var(--brand-shade);
+}
+
 .greeting {
   padding-inline: 16px;
   font-family: var(--serif);
@@ -208,7 +296,7 @@ button {
   font-weight: 400;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--ink);
+  color: var(--greeting);
   text-align: center;
 }
 
@@ -303,7 +391,7 @@ button {
   padding: 5px 8px;
   border-radius: 4px;
   background: var(--forest);
-  color: #fff;
+  color: var(--paper);
   font-family: var(--sans);
   font-size: 12px;
   font-weight: 500;
@@ -531,10 +619,10 @@ button {
   align-items: center;
   gap: 12px;
   padding: 6px 14px 6px 12px;
-  border: 1px solid var(--forest);
+  border: 1px solid var(--pill-border);
   border-radius: 999px;
-  background: var(--forest);
-  color: var(--paper);
+  background: var(--pill-bg);
+  color: var(--pill-color);
   cursor: pointer;
   transition:
     transform 120ms var(--ease-out),
@@ -544,14 +632,14 @@ button {
 
 @media (hover: hover) and (pointer: fine) {
   .clip-preview:hover {
-    border-color: var(--ink);
-    background: color-mix(in srgb, var(--forest) 86%, var(--ink));
+    border-color: var(--pill-hover-border);
+    background: var(--pill-hover-bg);
   }
 }
 
 .clip-preview.is-playing {
-  border-color: var(--sage);
-  background: color-mix(in srgb, var(--forest) 90%, var(--ink));
+  border-color: var(--pill-playing-border);
+  background: var(--pill-playing-bg);
 }
 
 .clip-preview:active {
@@ -590,6 +678,7 @@ button {
 }
 
 .wave-bar {
+  fill: var(--pill-wave);
   transform-box: fill-box;
   transform-origin: center;
   transition: transform 180ms var(--ease-out);
@@ -632,10 +721,8 @@ button {
   padding: 5px 5px 0;
   border: 1px solid var(--mist);
   border-radius: 8px;
-  background: #fff;
-  box-shadow:
-    0 14px 34px -18px rgb(33 46 34 / 0.45),
-    0 2px 6px rgb(33 46 34 / 0.08);
+  background: var(--preview-bg);
+  box-shadow: var(--preview-shadow);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -914,7 +1001,7 @@ button {
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .forest-bottom > svg {
+    .forest-bottom__art > svg {
       animation: meadow-parallax linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 100%;

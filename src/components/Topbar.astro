@@ -1,11 +1,51 @@
 <nav class="topbar" aria-label="Primary">
-  <a class="brand" href="/" aria-label="Rose Thornbush, home">
+  <button
+    class="brand"
+    type="button"
+    aria-label="Switch to dark theme"
+    aria-pressed="false"
+    title="Switch to dark theme"
+  >
     <svg viewBox="0 0 16 18" aria-hidden="true" focusable="false">
       <path
+        class="brand__main"
         d="M4 1h3v1h2V1h3v2h2v5h-2v2H9v4h1v-2h2v-1h4v2h-2v2H9v3H7v-4H3v-2H1v-2h4v1h2v-1H4V8H2V3h2z"
-        fill="#3B523D"
       ></path>
-      <path d="M4 3h2v1H4zM6 4h5v1h1v2h-1V5H9v2H7V5H6z" fill="#FFFFFF"></path>
+      <path class="brand__cut" d="M4 3h2v1H4zM6 4h5v1h1v2h-1V5H9v2H7V5H6z"></path>
+      <path
+        class="brand__hi"
+        d="M4 1h3v1H4zM9 1h3v1H9zM2 3h2v3H2zM6 3h5v1H6zM4 6h1v1H4zM5 7h1v1H5zM12 3h2v2h-2z"
+      ></path>
+      <path
+        class="brand__shade"
+        d="M7 10h2v8H7zM1 10h4v1H1zM3 11h3v1H3zM12 11h4v1h-4zM10 12h4v1h-4z"
+      ></path>
     </svg>
-  </a>
+  </button>
 </nav>
+
+<script>
+  const brand = document.querySelector<HTMLButtonElement>(".brand");
+  const root = document.documentElement;
+  const themeColor = document.querySelector<HTMLMetaElement>("#theme-color");
+
+  const syncTheme = (theme: "light" | "dark") => {
+    root.dataset.theme = theme;
+    const dark = theme === "dark";
+    const label = dark ? "Switch to light theme" : "Switch to dark theme";
+    brand?.setAttribute("aria-pressed", String(dark));
+    brand?.setAttribute("aria-label", label);
+    brand?.setAttribute("title", label);
+    themeColor?.setAttribute("content", dark ? "#111622" : "#ffffff");
+  };
+
+  if (brand) {
+    syncTheme(root.dataset.theme === "dark" ? "dark" : "light");
+
+    brand.addEventListener("click", () => {
+      const next = root.dataset.theme === "dark" ? "light" : "dark";
+      syncTheme(next);
+      localStorage.setItem("theme", next);
+    });
+  }
+</script>

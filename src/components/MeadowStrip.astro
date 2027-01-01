@@ -1,11 +1,21 @@
 ---
 import meadowSvg from "../assets/forest-meadow.svg?raw";
 import flowersSvg from "../assets/forest-flowers.svg?raw";
+import meadowDarkSvg from "../assets/forest-meadow-dark.svg?raw";
+import flowersDarkSvg from "../assets/forest-flowers-dark.svg?raw";
 ---
 
 <div class="forest-bottom" aria-hidden="true">
-  <Fragment set:html={meadowSvg} />
-  <div class="forest-flowers">
+  <div class="forest-bottom__art forest-bottom__art--light">
+    <Fragment set:html={meadowSvg} />
+  </div>
+  <div class="forest-bottom__art forest-bottom__art--dark">
+    <Fragment set:html={meadowDarkSvg} />
+  </div>
+  <div class="forest-flowers forest-flowers--light">
     <Fragment set:html={flowersSvg} />
+  </div>
+  <div class="forest-flowers forest-flowers--dark">
+    <Fragment set:html={flowersDarkSvg} />
   </div>
 </div>
