@@ -104,6 +104,8 @@
     const radius = Math.max(240, 480 * (rect.width / 1280));
     const cx = rect.left - header.left + (163 / 320) * rect.width;
     const cy = rect.top - header.top + (19 / 80) * rect.height;
+    glowLayer.style.bottom = "auto";
+    glowLayer.style.height = `${(rect.top - header.top + (71 / 80) * rect.height).toFixed(1)}px`;
     glowLayer.style.backgroundImage = `radial-gradient(circle ${radius.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px, #daecff 0%, #abc7edac 32%, #abc7ed00 100%)`;
   };
   updateMoonGlowLayer();
