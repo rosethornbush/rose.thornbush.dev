@@ -297,11 +297,11 @@
     const ditherData = ditherImage
       ? new Uint32Array(ditherImage.data.buffer)
       : new Uint32Array(cols * rows);
-    const pack = (hex: string, alpha = 23) => {
+    const pack = (hex: string) => {
       const r = Number.parseInt(hex.slice(1, 3), 16);
       const g = Number.parseInt(hex.slice(3, 5), 16);
       const b = Number.parseInt(hex.slice(5, 7), 16);
-      return ((alpha << 24) | (b << 16) | (g << 8) | r) >>> 0;
+      return (b << 16) | (g << 8) | r;
     };
     const cWarmLightA = pack("#fff1cf");
     const cWarmLightB = pack("#ffb986");
@@ -312,8 +312,8 @@
     const cWarmDarkA = pack("#542848");
     const cWarmDarkB = pack("#d76651");
     const totalCells = cols * rows;
-    const thresholds = new Float32Array(totalCells);
-    const densityFactors = new Float32Array(totalCells);
+    const ditherGroups = new Uint8Array(totalCells);
+    const groupAlpha = new Uint32Array(17);
     const lightFlags = new Uint8Array(totalCells);
     const warmBases = new Uint8Array(totalCells);
     const gyDarks = new Uint8Array(totalCells);
@@ -330,8 +330,9 @@
       const y = yCenters[gy];
       const gyArt = (y - layout.rect.top) / layout.rect.height;
       for (let gx = 0; gx < cols; gx++, cellIndex++) {
-        thresholds[cellIndex] = (BAYER[(gy & 3) * 4 + (gx & 3)] + 0.5) / 16;
-        densityFactors[cellIndex] = gyArt >= 0 && gyArt <= 1 ? 0.24 : 0.3;
+        const density = gyArt >= 0 && gyArt <= 1 ? 4 : 5;
+        if (BAYER[(gy & 3) * 4 + (gx & 3)] >= density) continue;
+        ditherGroups[cellIndex] = 1 + Math.floor(hash(gx + 31, gy + 19) * 16);
         lightFlags[cellIndex] = hash(gx + 11, gy + 7) > 0.5 ? 1 : 0;
         warmBases[cellIndex] = gyArt > 0.24 && gyArt < 0.76 ? 1 : 0;
         gyDarks[cellIndex] = gyArt > 0.7 ? 1 : 0;
@@ -453,7 +454,10 @@
       ctx.globalAlpha = 1;
 
       if (p > 0 && p < 1) {
-        const intensity = amount;
+        for (let group = 1; group <= 16; group++) {
+          const onset = (group - 1) * 0.04;
+          groupAlpha[group] = Math.round(23 * ease(onset, onset + 0.4, amount)) << 24;
+        }
         const nearR2 = (layout.radius * 1.23) ** 2;
         const sunXf = sun.x;
         const sunYf = sun.y;
@@ -462,8 +466,8 @@
           const dy = yCenters[gy] - sunYf;
           const dy2 = dy * dy;
           for (let gx = 0; gx < cols; gx++, idx++) {
-            const density = intensity * densityFactors[idx];
-            if (thresholds[idx] >= density) {
+            const alpha = groupAlpha[ditherGroups[idx]];
+            if (!alpha) {
               ditherData[idx] = 0;
               continue;
             }
@@ -475,6 +479,7 @@
               ditherData[idx] =
                 gyDarks[idx] === 1 || !warmArea ? darkCoolColors[idx] : darkWarmColors[idx];
             }
+            ditherData[idx] |= alpha;
           }
         }
         if (ditherCtx && ditherImage) {
