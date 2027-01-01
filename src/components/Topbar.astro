@@ -46,25 +46,40 @@
   const forestMaskCanvas = document.createElement("canvas");
   forestMaskCanvas.width = 320;
   forestMaskCanvas.height = 80;
+  const skyMaskCanvas = document.createElement("canvas");
+  skyMaskCanvas.width = 320;
+  skyMaskCanvas.height = 80;
   const glowLayer = document.querySelector<HTMLElement>(".forest-moon-glow");
   const WATERLINE = 47;
+  let skyMaskUrl = "";
   let forestMaskReady = false;
   forestMaskImage
     .decode()
     .then(() => {
       const maskCtx = forestMaskCanvas.getContext("2d");
-      if (!maskCtx) return;
+      const skyCtx = skyMaskCanvas.getContext("2d");
+      if (!maskCtx || !skyCtx) return;
       maskCtx.drawImage(forestMaskImage, 0, 0, 320, 80);
       const source = maskCtx.getImageData(0, 0, 320, 80);
       const output = maskCtx.createImageData(320, 80);
+      const sky = skyCtx.createImageData(320, 80);
       for (let y = 0; y < 80; y++) {
         for (let x = 0; x < 320; x++) {
           const i = (y * 320 + x) * 4;
           const opaque = source.data[i + 3] > 0 || y >= WATERLINE;
-          if (opaque) output.data[i + 3] = 255;
+          if (opaque) {
+            output.data[i + 3] = 255;
+          } else {
+            sky.data[i] = 255;
+            sky.data[i + 1] = 255;
+            sky.data[i + 2] = 255;
+            sky.data[i + 3] = 255;
+          }
         }
       }
       maskCtx.putImageData(output, 0, 0);
+      skyCtx.putImageData(sky, 0, 0);
+      skyMaskUrl = skyMaskCanvas.toDataURL();
       forestMaskReady = true;
       updateMoonGlowLayer();
     })
@@ -108,12 +123,15 @@
       sunLayer.style.backgroundImage =
         "radial-gradient(ellipse closest-side, #ffdf9f 12px, #fc9464ac 32%, #f07a6900)";
     glowLayer.style.backgroundPosition = `${cx - radius.x}px ${cy - radius.y}px`;
-    const waterlineY = rect.top - header.top + (WATERLINE / 80) * rect.height;
     for (const layer of [glowLayer, sunLayer]) {
       if (!layer) continue;
-      layer.style.clipPath = `inset(0 0 calc(100% - ${waterlineY.toFixed(1)}px) 0)`;
+      layer.style.clipPath = "";
       layer.style.backgroundSize = `${2 * radius.x}px ${2 * radius.y}px`;
-      layer.style.maskImage = grainMask;
+      layer.style.maskImage = skyMaskUrl ? `${grainMask}, url(${skyMaskUrl})` : grainMask;
+      layer.style.maskSize = `256px 256px, ${rect.width.toFixed(1)}px ${rect.height.toFixed(1)}px`;
+      layer.style.maskPosition = `0 0, ${(rect.left - header.left).toFixed(1)}px ${(rect.top - header.top).toFixed(1)}px`;
+      layer.style.maskRepeat = "repeat, no-repeat";
+      layer.style.maskComposite = "intersect";
     }
   };
   updateMoonGlowLayer();
