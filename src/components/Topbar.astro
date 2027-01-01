@@ -48,28 +48,19 @@
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const updateMoonGlowLayer = () => {
     const glowLayer = document.querySelector<HTMLElement>(".forest-moon-glow");
+    const headerEl = document.querySelector<HTMLElement>(".site-header");
     const topEl = document.querySelector<HTMLElement>(".forest-top");
-    if (!glowLayer || !topEl) return;
+    if (!glowLayer || !headerEl || !topEl) return;
+    const header = headerEl.getBoundingClientRect();
     const rect = topEl.getBoundingClientRect();
-    const top = rect.top + window.scrollY;
-    const height = rect.bottom + window.scrollY;
     const radius = Math.max(240, 480 * (rect.width / 1280));
-    const cx = (163 / 320) * rect.width;
-    const cy = top + (19 / 80) * rect.height;
-    const points: Array<[number, number]> = [
-      [0, 0],
-      [rect.width, 0],
-    ];
-    for (let i = RIDGE.length - 1; i >= 0; i--) {
-      points.push([((i * 4 + 2) / 320) * rect.width, top + (RIDGE[i] / 80) * rect.height]);
-    }
-    glowLayer.style.top = `${-top}px`;
-    glowLayer.style.height = `${height}px`;
-    glowLayer.style.clipPath = `polygon(${points.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(", ")})`;
+    const cx = rect.left - header.left + (163 / 320) * rect.width;
+    const cy = rect.top - header.top + (19 / 80) * rect.height;
     glowLayer.style.backgroundImage = `radial-gradient(circle ${radius.toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px, #daecff 0%, #abc7edac 32%, #abc7ed00 100%)`;
   };
   updateMoonGlowLayer();
   window.addEventListener("resize", updateMoonGlowLayer);
+  window.addEventListener("load", updateMoonGlowLayer);
   let orbitPhase = root.dataset.theme === "dark" ? 1 : 0;
   let transitioning = false;
   let cancelOverlay: (() => void) | null = null;
@@ -368,7 +359,7 @@
       moonGlow.addColorStop(0, "#daecff");
       moonGlow.addColorStop(0.32, "#abc7edac");
       moonGlow.addColorStop(1, "#abc7ed00");
-      glowCtx.globalAlpha = 0.4;
+      glowCtx.globalAlpha = 0.28;
       glowCtx.fillStyle = moonGlow;
       glowCtx.fillRect(0, 0, layout.width, layout.height);
       glowCtx.globalAlpha = 1;
