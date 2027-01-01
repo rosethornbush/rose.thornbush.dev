@@ -413,20 +413,29 @@ button {
   z-index: 1;
 }
 
-#forest-stars {
+#forest-stars path {
   opacity: 0;
 }
 
-:root[data-theme="dark"] #forest-stars {
+:root[data-theme="dark"] #forest-stars path {
   opacity: 1;
 }
 
-:root.is-theme-transitioning #forest-stars {
-  transition: opacity 560ms ease-in-out;
+:root.is-theme-transitioning #forest-stars path {
+  transition: opacity 680ms ease-in-out;
 }
 
-:root.is-theme-transitioning[data-theme="dark"] #forest-stars {
-  transition-delay: 1680ms;
+:root.is-theme-transitioning[data-theme="dark"] #forest-stars path {
+  transition-duration: 960ms;
+  transition-delay: 1260ms;
+}
+
+:root.is-theme-transitioning[data-theme="dark"] #forest-stars path:last-child {
+  transition-delay: 1050ms;
+}
+
+:root.is-theme-transitioning[data-theme="light"] #forest-stars path:last-child {
+  transition-delay: 140ms;
 }
 
 :root[data-theme="dark"] .forest-moon-glow {
