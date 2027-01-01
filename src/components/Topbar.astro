@@ -358,7 +358,7 @@
       const dusk = ease(0.08, 0.78, p);
       const warm = Math.sin(Math.PI * ease(0, 0.8, p));
       const rise = ease(0.45, 0.98, p);
-      const amount = Math.sin(Math.PI * p) ** 1.6;
+      const amount = Math.sin(Math.PI * p) ** 3.2;
       const waterFade = ease(0, 0.8, p);
       for (const group of waterGroups) group.style.opacity = waterFade.toFixed(3);
       if (waterFadeFunc) {
