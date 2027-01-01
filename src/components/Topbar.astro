@@ -62,7 +62,7 @@
 
   const ease = (a: number, b: number, p: number) => {
     const t = Math.max(0, Math.min(1, (p - a) / (b - a)));
-    return t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2;
+    return t * t * (3 - 2 * t);
   };
 
   const hash = (x: number, y: number) => {
@@ -171,8 +171,7 @@
       const warm = Math.sin(Math.PI * ease(0, 0.8, p));
       const rise = ease(0.45, 0.98, p);
       const amount = Math.sin(Math.PI * p) ** 1.6;
-      const waterWarm = Math.sin(Math.PI * ease(0.26, 0.74, p));
-      if (waterGlowEl) waterGlowEl.style.opacity = (waterWarm * 0.9).toFixed(3);
+      if (waterGlowEl) waterGlowEl.style.opacity = (warm * 0.9).toFixed(3);
 
       ctx.clearRect(0, 0, cols, rows);
       glowCtx.clearRect(0, 0, layout.width, layout.height);
