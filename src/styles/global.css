@@ -283,6 +283,7 @@ button {
 }
 
 .theme-transition__sky {
+  display: none;
   position: absolute;
   inset: 0;
   pointer-events: none;

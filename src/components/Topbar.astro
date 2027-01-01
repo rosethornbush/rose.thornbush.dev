@@ -25,6 +25,9 @@
 </nav>
 
 <script>
+  import moonDarkSvg from "../assets/moon-dark.svg?raw";
+  import topDarkSvgUrl from "../assets/forest-top-dark.svg?url";
+
   const brand = document.querySelector<HTMLButtonElement>(".brand");
   const root = document.documentElement;
   const themeColor = document.querySelector<HTMLMetaElement>("#theme-color");
@@ -34,6 +37,51 @@
   const skyEl = transitionEl?.querySelector<HTMLDivElement>(".theme-transition__sky");
   const moonEl = transitionEl?.querySelector<HTMLDivElement>(".theme-transition__moon");
   const moonSvg = moonEl?.querySelector("svg");
+  const moonImage = new Image();
+  moonImage.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(moonDarkSvg)}`;
+  const forestMaskImage = new Image();
+  forestMaskImage.src = topDarkSvgUrl;
+  const forestMaskCanvas = document.createElement("canvas");
+  forestMaskCanvas.width = 320;
+  forestMaskCanvas.height = 80;
+  let forestMaskReady = false;
+  forestMaskImage
+    .decode()
+    .then(() => {
+      const maskCtx = forestMaskCanvas.getContext("2d");
+      if (!maskCtx) return;
+      maskCtx.drawImage(forestMaskImage, 0, 0, 320, 80);
+      const source = maskCtx.getImageData(0, 0, 320, 80);
+      const output = maskCtx.createImageData(320, 80);
+      for (let x = 0; x < 320; x++) {
+        let ridge = 80;
+        const approx = Math.floor(RIDGE[Math.min(RIDGE.length - 1, Math.floor(x / 4))]);
+        const startY = Math.max(0, approx - 8);
+        for (let y = startY; y < 76; y++) {
+          let solid = true;
+          for (let d = 0; d < 5; d++) {
+            if (source.data[((y + d) * 320 + x) * 4 + 3] === 0) {
+              solid = false;
+              break;
+            }
+          }
+          if (solid) {
+            ridge = y;
+            break;
+          }
+        }
+        for (let y = ridge; y < 80; y++) {
+          const i = (y * 320 + x) * 4;
+          output.data[i] = 0;
+          output.data[i + 1] = 0;
+          output.data[i + 2] = 0;
+          output.data[i + 3] = 255;
+        }
+      }
+      maskCtx.putImageData(output, 0, 0);
+      forestMaskReady = true;
+    })
+    .catch(() => {});
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const DURATION = 2300;
   // Treeline silhouette in 320x80 art coordinates; clips the sun and moon behind the ridge.
@@ -328,11 +376,7 @@
 
       glowCtx.save();
       glowCtx.beginPath();
-      glowPolygon.forEach(([x, y], index) => {
-        if (index === 0) glowCtx.moveTo(x, y);
-        else glowCtx.lineTo(x, y);
-      });
-      glowCtx.closePath();
+      glowCtx.rect(0, 0, layout.width, layout.rect.bottom);
       glowCtx.clip();
 
       glowCtx.globalAlpha = warm * 0.85;
@@ -362,7 +406,27 @@
       glowCtx.globalAlpha = 0.28;
       glowCtx.fillStyle = moonGlow;
       glowCtx.fillRect(0, 0, layout.width, layout.height);
+      glowCtx.globalAlpha = ease(0, 0.09, p);
+      const sunBlock = cell;
+      const sunX = Math.round(sun.x / sunBlock) * sunBlock;
+      const sunY = Math.round(sun.y / sunBlock) * sunBlock;
+      for (let i = -9; i <= 9; i++) {
+        const w = Math.round(Math.sqrt(85 - i * i));
+        glowCtx.fillStyle = i > 5 ? "#ffdd8c" : "#fff4ca";
+        glowCtx.fillRect(sunX - w * sunBlock, sunY + i * sunBlock, w * 2 * sunBlock, sunBlock);
+      }
       glowCtx.globalAlpha = 1;
+
+      if (moonImage.complete && moonImage.naturalWidth) {
+        glowCtx.imageSmoothingEnabled = false;
+        glowCtx.drawImage(
+          moonImage,
+          moonPos.x - moonWidth / 2,
+          moonPos.y - moonHeight / 2,
+          moonWidth,
+          moonHeight,
+        );
+      }
 
       if (greetingDraw) {
         glowCtx.globalCompositeOperation = "destination-out";
@@ -375,26 +439,20 @@
         if ("letterSpacing" in glowCtx) glowCtx.letterSpacing = "0px";
         glowCtx.globalCompositeOperation = "source-over";
       }
-      glowCtx.restore();
 
-      ctx.save();
-      ctx.beginPath();
-      polygon.forEach(([x, y], index) => {
-        if (index === 0) ctx.moveTo(x / cell, y / cell);
-        else ctx.lineTo(x / cell, y / cell);
-      });
-      ctx.closePath();
-      ctx.clip();
-      ctx.globalAlpha = ease(0, 0.09, p);
-      const sunX = Math.round(sx);
-      const sunY = Math.round(sy);
-      for (let i = -9; i <= 9; i++) {
-        const w = Math.round(Math.sqrt(85 - i * i));
-        ctx.fillStyle = i > 5 ? "#ffdd8c" : "#fff4ca";
-        ctx.fillRect(sunX - w, sunY + i, w * 2, 1);
+      if (forestMaskReady) {
+        glowCtx.globalCompositeOperation = "destination-out";
+        glowCtx.imageSmoothingEnabled = false;
+        glowCtx.drawImage(
+          forestMaskCanvas,
+          layout.rect.left,
+          layout.rect.top,
+          layout.rect.width,
+          layout.rect.height,
+        );
+        glowCtx.globalCompositeOperation = "source-over";
       }
-      ctx.globalAlpha = 1;
-      ctx.restore();
+      glowCtx.restore();
 
       ctx.globalAlpha = 0.65 * (1 - rise) * dusk * dusk;
       ctx.fillStyle = reflection;
@@ -431,13 +489,6 @@
           ctx.drawImage(ditherCanvas, 0, 0);
         }
       }
-
-      if (moonSvg) {
-        const left = moonPos.x - moonWidth / 2;
-        const top = moonPos.y - moonHeight / 2;
-        moonSvg.style.clipPath = `polygon(${polygon.map(([x, y]) => `${(x - left).toFixed(1)}px ${(y - top).toFixed(1)}px`).join(", ")})`;
-      }
-      moon.style.transform = `translate3d(${(moonPos.x - moonWidth / 2).toFixed(2)}px, ${(moonPos.y - moonHeight / 2).toFixed(2)}px, 0)`;
 
       if (t < 1) {
         frame = requestAnimationFrame(render);
