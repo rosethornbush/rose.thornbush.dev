@@ -299,7 +299,7 @@ button {
 }
 
 :root.is-theme-transitioning .forest-moon {
-  visibility: hidden;
+  display: none;
 }
 
 .forest-top__layer--dark,
