@@ -94,7 +94,7 @@
   }
   const grainMask = `url(${grain.toDataURL()})`;
   const glowSize = () => {
-    const y = Math.max(240, window.innerWidth * 0.375);
+    const y = Math.max(90, Math.min(480, window.innerWidth * 0.375));
     return { x: y * 1.55, y };
   };
   const updateMoonGlowLayer = () => {
@@ -373,7 +373,7 @@
         glowLayer.style.opacity = String(0.28 * ease(0, 0.4, p));
       }
       glowCtx.globalAlpha = ease(0, 0.09, p);
-      const sunBlock = cell;
+      const sunBlock = layout.rect.width / 320;
       const sunX = Math.round(sun.x / sunBlock) * sunBlock;
       const sunY = Math.round(sun.y / sunBlock) * sunBlock;
       for (let i = -9; i <= 9; i++) {
@@ -494,6 +494,8 @@
       }
 
       const layout = getLayout();
+      transitionEl.style.width = `${layout.width}px`;
+      transitionEl.style.height = `${layout.height}px`;
       const wasDark = root.dataset.theme === "dark";
       if (useArtImages && artLight && artDark) {
         artLight.style.opacity = wasDark ? "0" : "1";
@@ -518,6 +520,8 @@
         if (sunLayer) sunLayer.style.opacity = "";
         if (artLight) artLight.style.opacity = "";
         if (artDark) artDark.style.opacity = "";
+        transitionEl.style.width = "";
+        transitionEl.style.height = "";
         updateMoonGlowLayer();
         cancelOverlay?.();
         cancelOverlay = null;
