@@ -46,9 +46,10 @@
   const forestMaskCanvas = document.createElement("canvas");
   forestMaskCanvas.width = 320;
   forestMaskCanvas.height = 80;
+  const SKY_MASK_PAD = 320;
   const skyMaskCanvas = document.createElement("canvas");
   skyMaskCanvas.width = 320;
-  skyMaskCanvas.height = 80;
+  skyMaskCanvas.height = 80 + SKY_MASK_PAD;
   const glowLayer = document.querySelector<HTMLElement>(".forest-moon-glow");
   const WATERLINE = 47;
   let skyMaskUrl = "";
@@ -62,7 +63,16 @@
       maskCtx.drawImage(forestMaskImage, 0, 0, 320, 80);
       const source = maskCtx.getImageData(0, 0, 320, 80);
       const output = maskCtx.createImageData(320, 80);
-      const sky = skyCtx.createImageData(320, 80);
+      const sky = skyCtx.createImageData(320, 80 + SKY_MASK_PAD);
+      for (let y = 0; y < SKY_MASK_PAD; y++) {
+        for (let x = 0; x < 320; x++) {
+          const i = (y * 320 + x) * 4;
+          sky.data[i] = 255;
+          sky.data[i + 1] = 255;
+          sky.data[i + 2] = 255;
+          sky.data[i + 3] = 255;
+        }
+      }
       for (let y = 0; y < 80; y++) {
         for (let x = 0; x < 320; x++) {
           const i = (y * 320 + x) * 4;
@@ -70,10 +80,11 @@
           if (opaque) {
             output.data[i + 3] = 255;
           } else {
-            sky.data[i] = 255;
-            sky.data[i + 1] = 255;
-            sky.data[i + 2] = 255;
-            sky.data[i + 3] = 255;
+            const j = ((y + SKY_MASK_PAD) * 320 + x) * 4;
+            sky.data[j] = 255;
+            sky.data[j + 1] = 255;
+            sky.data[j + 2] = 255;
+            sky.data[j + 3] = 255;
           }
         }
       }
@@ -128,8 +139,9 @@
       layer.style.clipPath = "";
       layer.style.backgroundSize = `${2 * radius.x}px ${2 * radius.y}px`;
       layer.style.maskImage = skyMaskUrl ? `${grainMask}, url(${skyMaskUrl})` : grainMask;
-      layer.style.maskSize = `256px 256px, ${rect.width.toFixed(1)}px ${rect.height.toFixed(1)}px`;
-      layer.style.maskPosition = `0 0, ${(rect.left - header.left).toFixed(1)}px ${(rect.top - header.top).toFixed(1)}px`;
+      const maskScale = (80 + SKY_MASK_PAD) / 80;
+      layer.style.maskSize = `256px 256px, ${rect.width.toFixed(1)}px ${(rect.height * maskScale).toFixed(1)}px`;
+      layer.style.maskPosition = `0 0, ${(rect.left - header.left).toFixed(1)}px ${(rect.top - header.top - rect.height * (SKY_MASK_PAD / 80)).toFixed(1)}px`;
       layer.style.maskRepeat = "repeat, no-repeat";
       layer.style.maskComposite = "intersect";
     }
